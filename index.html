@@ -2,57 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cellarline Platform POC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cellarline Platform</title>
+<meta name="description" content="Cellarline: wine quality scoring, US compliance tracking and batch traceability in one platform.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6d1230">
+<meta property="og:title" content="Cellarline Platform">
+<meta property="og:description" content="Wine quality, compliance and traceability in one platform.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE work demo for a client: product shown working, calm and exact
-   IDEA a winery's cellar book: each module a page of the same ledger, bottles and batches as real objects
-   PICTURE order compliance verdicts, a live quality dial in the lab, a batch timeline
-   COLOUR white ground, burgundy #6d1230 dominant band, vine green #3f6b2a for pass, amber #c98a12 for warn
-   TYPE Cormorant Garamond display + Inter text
-   LAYOUT burgundy top band with nav; each module two columns on laptop, stacked on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a0e);--ink:light-dark(#1a1014,#f3e9ec);--mute:light-dark(#6b5a60,#b9a6ad);--wine:light-dark(#6d1230,#8e1b40);--wine2:light-dark(#f7eef1,#24121a);--vine:light-dark(#3f6b2a,#7fb25e);--amber:light-dark(#a66f00,#e0a83a);--red:light-dark(#b3261e,#ff7a70);--line:light-dark(#e6d9de,#3a2630);--card:light-dark(#ffffff,#1c0f15)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-button,select,input{font:inherit;font-size:16px}
-.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--wine);background:var(--wine);color:#fff;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-.small{font-size:13px;color:var(--mute)}
-.scroll{overflow-x:auto}
-.ok{color:var(--vine)}.warn{color:var(--amber)}.bad{color:var(--red)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px}th{font-weight:600;color:var(--mute)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:16px">Cellarline needs JavaScript enabled to run.</p></noscript>
 
-<style>
-.top{background:var(--wine);color:#fff}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand h1{font-size:32px;color:#fff}
-.nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;opacity:.82;min-height:44px;display:flex;align-items:center}
-.nav a[aria-current=page]{background:rgba(255,255,255,.16);opacity:1}
-.sub{color:#f2d9e1;font-size:14px;margin:6px 0 0}
-</style>
 <header class="band top" style="padding-block:18px">
   <div class="wrap">
     <div class="brand">
       <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M5 2h20c0 9-2 15-10 16C7 17 5 11 5 2z" fill="#fff" opacity=".9"/><rect x="14" y="18" width="2" height="13" fill="#fff"/><rect x="8" y="31" width="14" height="3" rx="1.5" fill="#fff"/><path d="M6 6h18c-.4 6-3 9.5-9 10C9 15.5 6.5 12 6 6z" fill="#b8304f"/></svg>
-      <div><h1><a href="#home" style="color:inherit;text-decoration:none">Cellarline</a></h1><p class="sub">Wine quality, compliance and traceability platform · proof of concept</p></div>
+      <div><h1><a href="#home" style="color:inherit;text-decoration:none">Cellarline</a></h1><p class="sub">Wine quality, compliance and traceability platform</p></div>
     </div>
     <nav class="nav" id="nav">
       <a href="#home">Overview</a><a href="#compliance">Compliance</a><a href="#quality">Quality lab</a><a href="#batches">Traceability</a><a href="#admin">Admin</a>
@@ -60,67 +32,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;
   </div>
 </header>
 
-
-<style>
-.view{display:none}.view.on{display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.score{font-weight:700;font-variant-numeric:tabular-nums}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
-.verdict{list-style:none;padding:0;margin:12px 0}
-.verdict li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:14px;padding:5px 0}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{flex:1;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--wine);color:#fff}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0 14px}
-</style>
-<main>
+<main id="main">
 <!-- HOME -->
-<style>
-.hero{background:var(--wine);color:#fff;padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(28px,5vw,64px)}
-.hero h2{font-size:clamp(36px,5vw,52px);color:#fff;max-width:18ch}
-.hero p.lead{font-size:18px;max-width:60ch;color:#f6e3e9;margin:14px 0 22px}
-.hero .btn{background:#fff;color:var(--wine);border-color:#fff;display:inline-flex;align-items:center;text-decoration:none}
-.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);margin-left:8px}
-.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;position:relative}
-.route::before{content:"";position:absolute;left:12.5%;right:12.5%;top:27px;height:4px;background:rgba(255,255,255,.35);border-radius:2px}
-.st{text-align:center;position:relative;padding:0 4px;color:#fff;text-decoration:none;border-radius:10px}
-.st:hover b{text-decoration:underline}
-.st .n{width:58px;height:58px;border-radius:50%;background:#fff;color:var(--wine);display:grid;place-items:center;margin:0 auto 10px;box-shadow:0 0 0 6px var(--wine)}
-.st .n svg{width:28px;height:28px}
-.st b{display:block;font-size:15px}
-.st span{font-size:13px;color:#f2d4dd}
-.token{position:absolute;top:21px;left:8%;width:16px;height:16px;border-radius:50%;background:#e8b04a;animation:run 8s linear infinite;z-index:1}
-@keyframes run{from{left:12.5%}to{left:calc(87.5% - 16px)}}
-@media(max-width:700px){.route{grid-template-columns:minmax(0,1fr);gap:14px}.route::before{left:28px;right:auto;top:20px;bottom:20px;width:4px;height:auto}.token{display:none}.st{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 14px;text-align:left;align-items:center}.st .n{margin:0;grid-row:1/3}}
-.sec h3{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px;margin-top:18px}
-.why div{border-top:3px solid var(--wine);padding-top:10px}
-.why h4{margin:0 0 4px;font-size:17px}
-.why p{margin:0;font-size:15px;color:var(--mute)}
-.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:18px}
-.mod{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;transition:border-color .2s}
-.mod:hover{border-color:var(--wine)}
-.mod h4{font-family:"Cormorant Garamond",serif;font-size:24px;margin:0 0 6px;color:var(--wine)}
-.mod ul{margin:8px 0 0;padding-left:18px;font-size:14px}
-.mod .go{display:block;margin-top:10px;font-weight:600;font-size:14px}
-.alt{background:var(--wine2)}
-.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
-@media(max-width:800px){.phases{grid-template-columns:minmax(0,1fr)}}
-.ph{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--line)}
-.ph .t{font-weight:700;color:var(--wine)}
-.ph h4{font-family:"Cormorant Garamond",serif;font-size:24px;margin:2px 0 8px}
-.ph ul{margin:0;padding-left:18px;font-size:14px}
-.stack2{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-top:16px}
-.stack2 div{font-size:14px;border-left:3px solid var(--vine);padding-left:10px}
-.stack2 b{display:block;font-size:15px}
-</style>
 <section class="view" id="v-home">
   <div class="band hero">
     <div class="wrap">
-      <h2>One platform from vineyard to doorstep, compliant at every step</h2>
-      <p class="lead">Cellarline brings wine quality data, federal and state compliance, and batch traceability into one system. Every bottle is scored, every label is approved, and every order is checked against the destination state's rules before it ships.</p>
-      <a class="btn" href="#compliance">Start the demo</a><a class="btn ghost" href="#quality">See the quality lab</a>
+      <h2>One platform for wine quality, compliance and traceability</h2>
+      <p class="lead">Cellarline brings wine quality data, federal and state compliance, and batch traceability into one system. Every wine is scored from its lab data, every label and permit is tracked, and every batch can be traced from vineyard to bottle.</p>
+      <div class="cta"><a class="btn" href="#compliance">Explore the modules</a><a class="btn ghost" href="#quality">See the quality lab</a></div>
       <div class="route" aria-label="Platform modules">
         <span class="token" aria-hidden="true"></span>
         <a class="st" href="#compliance"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance engine</b><span>State rules, permits, COLA labels</span></a>
@@ -135,28 +54,28 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
     <h3>The problem we solve</h3>
     <p style="max-width:68ch;margin:0">Selling wine direct to consumers in the US means meeting federal label rules and a different rule set in every state: permits, volume caps, taxes, and outright bans in some places. Most wineries handle this across spreadsheets and separate tools, which is slow and easy to get wrong.</p>
     <div class="why">
-      <div><h4>Fewer compliance mistakes</h4><p>Orders that break a state rule are stopped automatically before they reach the carrier.</p></div>
+      <div><h4>Compliance in one place</h4><p>State rules, permits and label approvals are tracked together, with alerts before anything expires.</p></div>
       <div><h4>Quality you can prove</h4><p>Lab results become a quality score and limit checks, shared with buyers and regulators.</p></div>
       <div><h4>Full traceability</h4><p>Each bottle links back to its vineyard block, lab release, label approval and shipment.</p></div>
-      <div><h4>Audit-ready records</h4><p>Every passed and blocked order is logged with the rule that decided it.</p></div>
+      <div><h4>Audit-ready records</h4><p>Every compliance decision is logged with the rule behind it.</p></div>
     </div>
   </div></div>
 
   <div class="band sec alt"><div class="wrap">
     <h3>Modules in this proof of concept</h3>
-    <p class="small" style="margin:0">Each module below is clickable in this demo, using sample data.</p>
+    
     <div class="mods">
-      <a class="mod" href="#compliance"><h4>Compliance engine</h4>Checks every order against federal and state rules.<ul><li>State-by-state shipping rules stored as data</li><li>Annual volume caps and sales tax</li><li>Permit vault with renewal alerts</li><li>COLA label status per wine</li></ul><span class="go">Open compliance →</span></a>
+      <a class="mod" href="#compliance"><h4>Compliance engine</h4>Tracks federal and state rules in one place.<ul><li>State-by-state shipping rules stored as data</li><li>Annual volume caps per state</li><li>Permit vault with renewal alerts</li><li>COLA label status per wine</li></ul><span class="go">Open compliance →</span></a>
       <a class="mod" href="#quality"><h4>Quality lab</h4>Turns lab chemistry into a quality score.<ul><li>Physicochemical inputs per batch</li><li>Predicted score with its main drivers</li><li>Alerts for regulatory limits such as SO₂</li><li>Planned: ML model trained on client data</li></ul><span class="go">Open quality lab →</span></a>
-      <a class="mod" href="#batches"><h4>Traceability</h4>Follows each batch from vineyard to order.<ul><li>Harvest to shipment timeline</li><li>QR bottle passport for consumers</li><li>Linked lab and label records</li></ul><span class="go">Open traceability →</span></a>
-      <a class="mod" href="#admin"><h4>Admin overview</h4>One view of sales and compliance.<ul><li>Revenue and orders shipped</li><li>Orders blocked, with reasons</li><li>Volume by destination state</li></ul><span class="go">Open admin →</span></a>
+      <a class="mod" href="#batches"><h4>Traceability</h4>Follows each batch from vineyard to bottle.<ul><li>Harvest to release timeline</li><li>QR bottle passport for consumers</li><li>Linked lab and label records</li></ul><span class="go">Open traceability →</span></a>
+      <a class="mod" href="#admin"><h4>Admin overview</h4>Key figures across all modules.<ul><li>Shipments passed and blocked</li><li>Volume by destination state</li><li>Catalogue quality average</li></ul><span class="go">Open admin →</span></a>
     </div>
   </div></div>
 
   <div class="band sec"><div class="wrap">
     <h3>Proposed roadmap</h3>
     <div class="phases">
-      <div class="ph"><span class="t">Phase 1 · MVP</span><h4>Compliant selling</h4><ul><li>Product catalogue with COLA tracking</li><li>Order compliance checks via a provider API</li><li>Age verification and checkout</li><li>Admin panel and audit log</li></ul></div>
+      <div class="ph"><span class="t">Phase 1 · MVP</span><h4>Compliant selling</h4><ul><li>Product catalogue with COLA tracking</li><li>Compliance checks via a provider API</li><li>Admin panel and audit log</li></ul></div>
       <div class="ph"><span class="t">Phase 2</span><h4>Quality and traceability</h4><ul><li>Lab data capture per batch</li><li>Trained quality-score model</li><li>Batch tracking and QR passports</li><li>Inventory and fulfilment</li></ul></div>
       <div class="ph"><span class="t">Phase 3</span><h4>Growth</h4><ul><li>Wine club and subscriptions</li><li>Recommendations and review insights</li><li>Demand forecasting and churn prediction</li></ul></div>
     </div>
@@ -164,44 +83,36 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
     <div class="stack2">
       <div><b>Frontend</b>Next.js web app</div>
       <div><b>Backend</b>FastAPI services</div>
-      <div><b>Data</b>PostgreSQL for orders and compliance records</div>
+      <div><b>Data</b>PostgreSQL for product, batch and compliance records</div>
       <div><b>Machine learning</b>Python models served through the API</div>
       <div><b>Integrations</b>Compliance and tax provider, carriers, ID verification, payments</div>
     </div>
-    <p class="small" style="margin-top:24px">This is a proof of concept. Wines, orders, permits and state rules are sample data, and the rule set is illustrative only, not legal advice.</p>
+    
   </div></div>
 </section>
 
-
 <!-- COMPLIANCE -->
-<style>
-.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:16px 0}
-.kpi{border-top:3px solid var(--wine);padding-top:8px}
-.kpi b{display:block;font-size:clamp(26px,4vw,34px);font-family:"Cormorant Garamond",serif;line-height:1}
-</style>
 <section class="band view" id="v-compliance">
   <div class="wrap">
-    <h2 style="font-size:40px">Compliance engine</h2>
+    <h2 class="vt">Compliance engine</h2>
     <p class="small" style="margin:4px 0 0">State rules are stored as data, so a change in law is a table edit, not new code. In production this table would be synced from a compliance provider's API.</p>
     <div class="kpis" id="ckpi"></div>
     <div class="panel" style="margin-bottom:24px" aria-live="polite">
-      <h3 style="font-size:24px">Order compliance check</h3>
-      <p class="small" style="margin:4px 0 0">Every order runs through these checks before it is released to the carrier.</p>
+      <h3 style="font-size:24px">Shipment compliance check</h3>
+      <p class="small" style="margin:4px 0 0">Test a shipment against the rules before it reaches the carrier.</p>
       <div class="fields">
         <div><label>Seller of record</label><div class="seg" id="seller"><button aria-pressed="true" data-v="winery">Winery</button><button aria-pressed="false" data-v="retailer">Retailer</button></div></div>
         <div><label for="wine">Wine</label><select id="wine"></select></div>
         <div><label for="state">Ship to state</label><select id="state"></select></div>
-        <div><label for="nb">Bottles in order</label><input type="number" id="nb" min="1" value="6"></div>
+        <div><label for="nb">Bottles</label><input type="number" id="nb" min="1" value="6"></div>
         <div><label for="ytd">Cases already shipped to buyer this year</label><input type="number" id="ytd" min="0" value="1"></div>
       </div>
       <ul class="verdict" id="verdict"></ul>
-      <div class="row"><span class="small">Est. sales tax <strong id="tax" class="score" style="color:var(--ink)">$0.00</strong> · Total <strong id="total" class="score" style="color:var(--ink)">$0.00</strong></span><button class="btn" id="checkout">Release order</button></div>
+      <button class="btn" id="checkout">Log result</button>
       <p id="msg" class="small" style="margin:8px 0 0"></p>
     </div>
     <div class="two">
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">State shipping rules</h3><div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Winery DTC</th><th>Retailer DTC</th><th class="n">Annual cap</th><th class="n">Tax</th><th>Note</th></tr></thead><tbody id="rules"></tbody></table></div></div>
+      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">State shipping rules</h3><div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Winery DTC</th><th>Retailer DTC</th><th class="n">Annual cap</th><th>Note</th></tr></thead><tbody id="rules"></tbody></table></div></div>
       <div>
         <div class="panel" style="margin-bottom:16px"><h3 style="font-size:24px;margin-bottom:8px">Permit vault</h3><div class="scroll"><table class="stack"><thead><tr><th>Permit</th><th>State</th><th class="n">Expires</th><th>Status</th></tr></thead><tbody id="permits"></tbody></table></div></div>
         <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Federal label approvals (COLA)</h3><div class="scroll"><table class="stack"><thead><tr><th>Wine</th><th>COLA ID</th><th>Status</th></tr></thead><tbody id="colas"></tbody></table></div></div>
@@ -211,24 +122,9 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
 </section>
 
 <!-- QUALITY LAB -->
-<style>
-.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
-.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:10px}
-.sl label{margin:0;font-weight:500}
-.sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:28px}
-.dial{display:flex;flex-direction:column;align-items:center}
-.dial svg{width:100%;max-width:380px;height:auto}
-.contrib{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:6px;align-items:center;font-size:13px;margin:3px 0}
-.bar{height:12px;position:relative;background:var(--wine2);border-radius:3px}
-.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
-.flags{list-style:none;padding:0;margin:10px 0 0}
-.flags li{font-size:14px;padding:4px 0}
-</style>
 <section class="band view" id="v-quality">
   <div class="wrap">
-    <h2 style="font-size:40px">Quality lab</h2>
+    <h2 class="vt">Quality lab</h2>
     <p class="small" style="margin:4px 0 16px">Enter a batch's lab results to get a predicted quality score and regulatory-limit checks. The scoring uses demo coefficients; in the real product it would be a model trained on the client's lab and tasting data.</p>
     <div class="lab">
       <div class="panel">
@@ -247,24 +143,11 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:28
 </section>
 
 <!-- TRACEABILITY -->
-<style>
-.trace{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.trace{grid-template-columns:minmax(0,1fr)}}
-.tl{list-style:none;margin:0;padding:0;position:relative}
-.tl li{display:grid;grid-template-columns:110px 28px minmax(0,1fr);gap:10px;padding-bottom:18px;position:relative}
-.tl .d{font-weight:600;font-size:14px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.tl .dot{width:18px;height:18px;border-radius:50%;background:var(--wine);margin:2px auto 0;position:relative;z-index:1;box-shadow:0 0 0 4px var(--wine2)}
-.tl li:not(:last-child) .dot::after{content:"";position:absolute;left:8px;top:18px;width:2px;height:calc(100% + 40px);background:var(--line);z-index:-1}
-.tl h4{margin:0;font-size:16px}
-.tl p{margin:2px 0 0;font-size:14px;color:var(--mute)}
-@media(max-width:600px){.tl li{grid-template-columns:22px minmax(0,1fr)}.tl .d{grid-column:2;text-align:left;order:2}.tl .dot{grid-row:1/3}}
-.qr{width:160px;height:160px;margin:6px 0}
-</style>
 <section class="band view" id="v-batches">
   <div class="wrap">
-    <h2 style="font-size:40px">Batch traceability</h2>
-    <p class="small" style="margin:4px 0 16px">Every bottle carries a QR code linking to its batch history, from vineyard block to the customer's order.</p>
-    <div class="row" style="justify-content:flex-start;margin-bottom:16px"><label for="bsel" style="margin:0">Batch</label><select id="bsel" style="width:auto;min-width:260px"></select></div>
+    <h2 class="vt">Batch traceability</h2>
+    <p class="small" style="margin:4px 0 16px">Every bottle carries a QR code linking to its batch history, from vineyard block to release.</p>
+    <div class="row" style="justify-content:flex-start;margin-bottom:16px"><label for="bsel" style="margin:0">Batch</label><select id="bsel" class="bsel"></select></div>
     <div class="trace">
       <div class="panel"><ol class="tl" id="timeline"></ol></div>
       <div class="panel"><h3 style="font-size:24px">Bottle passport</h3><svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="Sample QR code"></svg><p class="small" style="margin:0">Sample QR pattern</p><div id="passport" style="margin-top:10px;font-size:14px"></div></div>
@@ -273,168 +156,20 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:28
 </section>
 
 <!-- ADMIN -->
-<style>
-.hb{display:grid;grid-template-columns:3em minmax(0,1fr) 2.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
-.hb .bar{height:18px}
-</style>
 <section class="band view" id="v-admin">
   <div class="wrap">
-    <h2 style="font-size:40px">Admin overview</h2>
-    <p class="small" style="margin:4px 0 0">Orders released from the compliance check during this demo appear here.</p>
+    <h2 class="vt">Admin overview</h2>
+    <p class="small" style="margin:4px 0 0">Shipments logged from the compliance check appear here.</p>
     <div class="kpis" id="akpi"></div>
     <div class="two">
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Recent orders</h3><div class="scroll"><table class="stack"><thead><tr><th>Order</th><th>State</th><th class="n">Bottles</th><th class="n">Total</th><th>Compliance</th></tr></thead><tbody id="orders"></tbody></table></div></div>
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Bottles shipped by state</h3><div id="bystate"></div><p class="small" style="margin-top:12px">Blocked orders are stopped before they reach the carrier and logged for the audit trail.</p></div>
+      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Recent shipments</h3><div class="scroll"><table class="stack"><thead><tr><th>Shipment</th><th>State</th><th class="n">Bottles</th><th>Compliance</th></tr></thead><tbody id="orders"></tbody></table></div></div>
+      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Bottles shipped by state</h3><div id="bystate"></div><p class="small" style="margin-top:12px">Blocked shipments are stopped before they reach the carrier and logged for the audit trail.</p></div>
     </div>
   </div>
 </section>
 </main>
-<footer class="band small" style="border-top:1px solid var(--line);padding-block:18px"><div class="wrap">Cellarline proof of concept. All wines, orders, permits and state rules are sample data; the rule set is illustrative only and is not legal advice.</div></footer>
+<footer class="band small" style="border-top:1px solid var(--line);padding-block:18px"><div class="wrap">Cellarline proof of concept. All wines, shipments, permits and state rules are sample data; the rule set is illustrative only and is not legal advice.</div></footer>
 
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>"$"+n.toFixed(2);
-
-const WINES=[
- {id:"w1",name:"Ridgeback Cabernet",type:"red",varietal:"Cabernet Sauvignon",region:"Napa Valley, CA",vintage:2021,price:58,abv:14.5,score:8.4,cola:"24117001000231",colaOk:true,batch:"B-2408"},
- {id:"w2",name:"Lowfield Pinot Noir",type:"red",varietal:"Pinot Noir",region:"Willamette Valley, OR",vintage:2022,price:42,abv:13.2,score:7.9,cola:"24131001000418",colaOk:true,batch:"B-2411"},
- {id:"w3",name:"Glasshouse Riesling",type:"white",varietal:"Dry Riesling",region:"Finger Lakes, NY",vintage:2023,price:26,abv:11.8,score:7.6,cola:"24160001000552",colaOk:true,batch:"B-2415"},
- {id:"w4",name:"Coastline Chardonnay",type:"white",varietal:"Chardonnay",region:"Sonoma Coast, CA",vintage:2022,price:34,abv:13.6,score:8.1,cola:"24102001000127",colaOk:true,batch:"B-2403"},
- {id:"w5",name:"Paso Garnacha Rosé",type:"rose",varietal:"Grenache Rosé",region:"Paso Robles, CA",vintage:2024,price:22,abv:12.5,score:7.2,cola:"Pending review",colaOk:false,batch:"B-2420"},
- {id:"w6",name:"Basalt Brut",type:"spark",varietal:"Sparkling Blanc de Blancs",region:"Columbia Valley, WA",vintage:2020,price:48,abv:12,score:8.6,cola:"24088001000309",colaOk:true,batch:"B-2399"}];
-const RULES={
- CA:{name:"California",winery:true,retail:true,cap:null,tax:7.25,note:"Permit required"},
- NY:{name:"New York",winery:true,retail:false,cap:36,tax:8.0,note:"Permit required"},
- TX:{name:"Texas",winery:true,retail:false,cap:null,tax:6.25,note:"Permit required"},
- FL:{name:"Florida",winery:true,retail:false,cap:null,tax:6.0,note:"Permit required"},
- AL:{name:"Alabama",winery:true,retail:false,cap:null,tax:4.0,note:"Direct Wine Shipper License"},
- IN:{name:"Indiana",winery:true,retail:false,cap:24,tax:7.0,note:"Not if winery uses wholesale"},
- MN:{name:"Minnesota",winery:true,retail:false,cap:2,tax:6.875,note:"Tight annual cap"},
- DE:{name:"Delaware",winery:false,retail:false,cap:null,tax:0,note:"DTC treated as blocked"},
- UT:{name:"Utah",winery:false,retail:false,cap:null,tax:0,note:"DTC prohibited"}};
-const PERMITS=[["Direct Shipper","CA","2027-06-30"],["Direct Shipper","NY","2027-02-28"],["Direct Shipper","TX","2026-12-31"],["Direct Shipper","FL","2027-09-30"],["Direct Wine Shipper License","AL","2026-11-30"],["Direct Shipper","MN","2027-04-30"]];
-const permitFor=st=>PERMITS.find(p=>p[1]===st);
-const today=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
-const parseD=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const daysTo=s=>Math.round((parseD(s)-today)/864e5);
-
-/* ---------- routing ---------- */
-const VIEWS=["home","compliance","quality","batches","admin"];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"home";
- VIEWS.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
- document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
- if(v==="admin")renderAdmin();}
-window.addEventListener("hashchange",route);
-
-/* ---------- order check ---------- */
-let seller="winery";const orders=[];
-function check(st,sel,w,nBottles,ytdCases){const r=RULES[st];const out=[];
- const allowed=sel==="winery"?r.winery:r.retail;
- out.push({s:"ok",t:"Buyer age verified (21+) by ID service"});
- out.push(w.colaOk?{s:"ok",t:`${w.name} has an approved federal label (COLA)`}:{s:"bad",t:`${w.name} has no approved COLA yet`});
- out.push({s:allowed?"ok":"bad",t:allowed?`${r.name} accepts ${sel} direct shipments`:`${r.name} does not allow ${sel} direct shipments`});
- if(allowed){const p=permitFor(st);const dl=p?daysTo(p[2]):-1;
-  out.push(!p?{s:"bad",t:`No shipping permit on file for ${st}`}:dl<0?{s:"bad",t:`${st} permit expired ${-dl} days ago`}:dl<45?{s:"warn",t:`${st} permit valid, renews in ${dl} days`}:{s:"ok",t:`${st} permit valid until ${p[2]}`});
-  if(r.cap){const after=ytdCases+nBottles/12;out.push(after>r.cap?{s:"bad",t:`Exceeds ${r.cap}-case annual cap (${after.toFixed(1)} cases after this order)`}:{s:"ok",t:`Within ${r.cap}-case annual cap (${after.toFixed(1)} after order)`});}
- }
- if(nBottles<1)out.push({s:"bad",t:"Order has no bottles"});
- out.push({s:"ok",t:"Carrier will require an adult signature"});
- return out;}
-const ICON={ok:"✓",warn:"!",bad:"✕"};
-function runCheck(){const st=$("#state").value,w=WINES.find(x=>x.id===$("#wine").value);
- const nb=Math.max(0,Math.floor(+$("#nb").value||0)),ytd=Math.max(0,+$("#ytd").value||0);
- const res=check(st,seller,w,nb,ytd);
- $("#verdict").innerHTML=res.map(x=>`<li class="${x.s}"><b>${ICON[x.s]}</b><span style="color:var(--ink)">${esc(x.t)}</span></li>`).join("");
- const sub=w.price*nb,tax=sub*RULES[st].tax/100,total=sub+tax+(nb?18:0);
- $("#tax").textContent=money(tax);$("#total").textContent=money(total);
- const blocked=res.some(x=>x.s==="bad");
- $("#msg").innerHTML=blocked?`<span class="bad">Releasing will log this order as blocked.</span>`:"";
- return{blocked,total,st,nb};}
-$("#state").innerHTML=Object.entries(RULES).map(([k,r])=>`<option value="${k}">${esc(r.name)} (${k})</option>`).join("");
-$("#wine").innerHTML=WINES.map(w=>`<option value="${w.id}">${esc(w.name)} · ${money(w.price)}</option>`).join("");
-$("#seller").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;seller=v;$("#seller").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));runCheck();});
-["#state","#ytd","#nb","#wine"].forEach(s=>$(s).addEventListener("input",runCheck));
-$("#checkout").addEventListener("click",()=>{const r=runCheck();const id="CL-"+(10236+orders.length);
- orders.unshift({id,st:r.st,b:r.nb,total:r.total,ok:!r.blocked});
- $("#msg").innerHTML=r.blocked?`<span class="bad">Order ${id} blocked and logged for audit.</span>`:`<span class="ok">Order ${id} released and logged. See it in Admin.</span>`;});
-[["CL-10236","CA",6,372.4,true],["CL-10237","UT",2,0,false],["CL-10238","NY",3,129.6,true],["CL-10239","MN",36,0,false],["CL-10240","TX",4,197.5,true]].forEach(o=>orders.unshift({id:o[0],st:o[1],b:o[2],total:o[3],ok:o[4]}));
-
-/* ---------- compliance view ---------- */
-function renderCompliance(){
- $("#rules").innerHTML=Object.entries(RULES).map(([k,r])=>`<tr><td data-l="State">${esc(r.name)}</td><td data-l="Winery DTC" class="${r.winery?"ok":"bad"}">${r.winery?"Allowed":"Blocked"}</td><td data-l="Retailer DTC" class="${r.retail?"ok":"bad"}">${r.retail?"Allowed":"Blocked"}</td><td data-l="Annual cap" class="n">${r.cap?r.cap+" cases":"None"}</td><td data-l="Tax" class="n">${r.tax?r.tax+"%":"–"}</td><td data-l="Note">${esc(r.note)}</td></tr>`).join("");
- $("#permits").innerHTML=PERMITS.map(p=>{const d=daysTo(p[2]);const c=d<0?["bad","Expired"]:d<45?["warn","Renew soon"]:["ok","Active"];return `<tr><td data-l="Permit">${esc(p[0])}</td><td data-l="State">${p[1]}</td><td data-l="Expires" class="n">${p[2]}</td><td data-l="Status"><span class="pill ${c[0]}">${c[1]}</span></td></tr>`}).join("");
- $("#colas").innerHTML=WINES.map(w=>`<tr><td data-l="Wine">${esc(w.name)}</td><td data-l="COLA ID" style="font-variant-numeric:tabular-nums">${esc(w.cola)}</td><td data-l="Status"><span class="pill ${w.colaOk?"ok":"warn"}">${w.colaOk?"Approved":"Pending"}</span></td></tr>`).join("");
- const exp=PERMITS.filter(p=>daysTo(p[2])<45).length;
- $("#ckpi").innerHTML=[[Object.values(RULES).filter(r=>r.winery).length+" / "+Object.keys(RULES).length,"states open to winery DTC"],[PERMITS.length,"permits on file"],[exp,"permits expired or due in 45 days"],[WINES.filter(w=>!w.colaOk).length,"label awaiting COLA"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span class="small">${k[1]}</span></div>`).join("");}
-
-/* ---------- quality lab ---------- */
-const FEATS=[
- {k:"alc",l:"Alcohol",u:"% vol",min:8,max:15,st:.1,base:10.4,w:.30,v:13.8},
- {k:"va",l:"Volatile acidity",u:"g/L",min:.1,max:1.6,st:.01,base:.53,w:-1.9,v:.36},
- {k:"cit",l:"Citric acid",u:"g/L",min:0,max:1,st:.01,base:.27,w:.4,v:.34},
- {k:"rs",l:"Residual sugar",u:"g/L",min:.5,max:15,st:.1,base:2.5,w:.01,v:2.1},
- {k:"chl",l:"Chlorides",u:"g/L",min:.01,max:.3,st:.001,base:.087,w:-3,v:.072},
- {k:"tso2",l:"Total SO₂",u:"mg/L",min:5,max:400,st:1,base:46,w:-.004,v:58},
- {k:"ph",l:"pH",u:"",min:2.8,max:4,st:.01,base:3.31,w:-.3,v:3.42},
- {k:"sul",l:"Sulphates",u:"g/L",min:.3,max:1.5,st:.01,base:.66,w:1.1,v:.95}];
-let wtype="red";const vals={};FEATS.forEach(f=>vals[f.k]=f.v);
-const dec=f=>f.st<.01?3:f.st<.1?2:f.st<1?1:0;
-function renderSliders(){$("#sliders").innerHTML=FEATS.map(f=>`<div class="sl"><label for="f-${f.k}">${f.l}</label><output id="o-${f.k}">${vals[f.k].toFixed(dec(f))} ${f.u}</output><input type="range" id="f-${f.k}" min="${f.min}" max="${f.max}" step="${f.st}" value="${vals[f.k]}"></div>`).join("");}
-function renderQuality(){
- const parts=FEATS.map(f=>({l:f.l,c:f.w*(vals[f.k]-f.base)}));
- const s=Math.max(0,Math.min(10,6.7+parts.reduce((a,p)=>a+p.c,0)));
- const a0=Math.PI,a=Math.PI*(1-s/10),R=110,cx=150,cy=150;
- const pt=t=>[cx+R*Math.cos(t),cy-R*Math.sin(t)];const[x1,y1]=pt(a0),[x2,y2]=pt(a);
- const col=s>=7?"var(--vine)":s>=5.5?"var(--amber)":"var(--red)";
- const grade=s>=8?"Reserve grade":s>=7?"Premium":s>=5.5?"Standard":"Below spec";
- $("#gauge").innerHTML=`<path d="M40 150A110 110 0 0 1 260 150" fill="none" stroke="var(--wine2)" stroke-width="22" stroke-linecap="round"/>
- <path d="M${x1} ${y1}A110 110 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="22" stroke-linecap="round"/>
- <text x="150" y="128" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="56" fill="var(--ink)">${s.toFixed(1)}</text>
- <text x="150" y="152" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" fill="var(--mute)">${grade} · out of 10</text>`;
- const mx=Math.max(.4,...parts.map(p=>Math.abs(p.c)));
- $("#contrib").innerHTML=parts.map(p=>{const w=Math.abs(p.c)/mx*50;return `<div class="contrib"><span>${p.l}</span><span class="bar"><i style="${p.c>=0?`left:50%;width:${w}%;background:var(--vine)`:`right:50%;width:${w}%;background:var(--red)`}"></i></span><span class="score" style="text-align:right">${p.c>=0?"+":"−"}${Math.abs(p.c).toFixed(2)}</span></div>`}).join("");
- const vaLim=wtype==="red"?1.4:1.2;const fl=[
-  vals.tso2>350?["bad",`Total SO₂ ${vals.tso2} mg/L is above the 350 mg/L federal limit`]:vals.tso2>250?["warn",`Total SO₂ ${vals.tso2} mg/L is near the 350 mg/L limit`]:["ok",`Total SO₂ within the 350 mg/L limit`],
-  vals.va>vaLim?["bad",`Volatile acidity ${vals.va.toFixed(2)} g/L is above the ${vaLim} g/L limit for ${wtype} wine`]:["ok",`Volatile acidity within the ${vaLim} g/L limit for ${wtype} wine`],
-  vals.alc<7?["warn","Below 7% ABV: falls outside COLA requirements"]:["ok",`${vals.alc.toFixed(1)}% ABV: label needs a COLA`],
-  vals.ph>3.8?["warn","pH above 3.8: microbial stability risk, review before bottling"]:["ok","pH in stable range"]];
- $("#flags").innerHTML=fl.map(f=>`<li class="${f[0]}"><b>${ICON[f[0]]}</b> <span style="color:var(--ink)">${f[1]}</span></li>`).join("");}
-$("#sliders").addEventListener("input",e=>{const k=e.target.id.slice(2);const f=FEATS.find(x=>x.k===k);if(!f)return;vals[k]=+e.target.value;$("#o-"+k).textContent=vals[k].toFixed(dec(f))+" "+f.u;renderQuality();});
-$("#reset").addEventListener("click",()=>{FEATS.forEach(f=>vals[f.k]=f.v);renderSliders();renderQuality();});
-$("#wtype").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;wtype=v;$("#wtype").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));renderQuality();});
-
-/* ---------- traceability ---------- */
-const STAGES=w=>[
- ["2021-09-18","Harvest",`Hand-picked, Block 7 · ${w.region} · Brix 25.1`],
- ["2021-09-20","Crush & ferment","Stainless steel, 14 days at 27°C"],
- ["2021-10-15","Barrel ageing","French oak, 30% new · 22 months"],
- ["2023-08-02","Lab release",`Quality score ${w.score.toFixed(1)} · SO₂ and acidity checks passed`],
- ["2023-08-20","Label approved",`COLA ${w.cola}`],
- ["2023-09-05","Bottled","4,800 bottles · lot "+w.batch],
- ["2026-11-28","Shipped","Order CL-10236 to CA · adult signature collected"]];
-$("#bsel").innerHTML=WINES.filter(w=>w.colaOk).map(w=>`<option value="${w.id}">${w.batch} · ${esc(w.name)}</option>`).join("");
-function renderTrace(){const w=WINES.find(x=>x.id===$("#bsel").value);const off=w.vintage-2021;
- $("#timeline").innerHTML=STAGES(w).map((s,i)=>{const d=i<6?(+s[0].slice(0,4)+off)+s[0].slice(4):s[0];return `<li><span class="d">${d}</span><span class="dot"></span><div><h4>${s[1]}</h4><p>${esc(s[2])}</p></div></li>`}).join("");
- let seed=[...w.id].reduce((a,c)=>a+c.charCodeAt(0),7)*99991;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;let q="";
- const fin=(x,y)=>(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);
- for(let y=0;y<25;y++)for(let x=0;x<25;x++){if(fin(x,y))continue;if(rnd()>.52)q+=`M${x} ${y}h1v1h-1z`;}
- const F=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" fill="none" stroke="var(--ink)"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="var(--ink)"/>`;
- $("#qr").innerHTML=`<rect width="25" height="25" fill="var(--bg)"/>${F(0,0)}${F(18,0)}${F(0,18)}<path d="${q}" fill="var(--ink)"/>`;
- $("#passport").innerHTML=[["Wine",w.name],["Varietal",w.varietal],["Vintage",w.vintage],["ABV",w.abv+"%"],["Quality",w.score.toFixed(1)+" / 10"]].map(r=>`<div class="row" style="border-bottom:1px solid var(--line);padding:4px 0"><span class="small">${r[0]}</span><strong>${esc(r[1])}</strong></div>`).join("");}
-$("#bsel").addEventListener("change",renderTrace);
-
-/* ---------- admin ---------- */
-function renderAdmin(){const ok=orders.filter(o=>o.ok);
- const rev=ok.reduce((a,o)=>a+o.total,0);
- $("#akpi").innerHTML=[[money(rev),"revenue from shipped orders"],[ok.length,"orders shipped"],[orders.length-ok.length,"orders blocked by compliance"],[(WINES.reduce((a,w)=>a+w.score,0)/WINES.length).toFixed(1),"average catalogue quality score"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span class="small">${k[1]}</span></div>`).join("");
- $("#orders").innerHTML=orders.map(o=>`<tr><td data-l="Order">${o.id}</td><td data-l="State">${o.st}</td><td data-l="Bottles" class="n">${o.b}</td><td data-l="Total" class="n">${o.ok?money(o.total):"–"}</td><td data-l="Compliance"><span class="pill ${o.ok?"ok":"bad"}">${o.ok?"Passed":"Blocked"}</span></td></tr>`).join("");
- const by={};ok.forEach(o=>by[o.st]=(by[o.st]||0)+o.b);const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...arr.map(a=>a[1]));
- $("#bystate").innerHTML=arr.map(([s,n])=>`<div class="hb"><span>${s}</span><span class="bar"><i style="left:0;width:${n/mx*100}%;background:var(--wine)"></i></span><span class="score" style="text-align:right">${n}</span></div>`).join("");}
-
-runCheck();renderCompliance();renderSliders();renderQuality();renderTrace();route();window.addEventListener("hashchange",()=>window.scrollTo(0,0));
-}
-</script>
+<script src="assets/app.js" defer></script>
 </body>
 </html>
