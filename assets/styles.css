@@ -76,7 +76,7 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:10px}
 .sl label{margin:0;font-weight:500}
 .sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:28px}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:44px;margin:0}
 .dial{display:flex;flex-direction:column;align-items:center}
 .dial svg{width:100%;max-width:380px;height:auto}
 .contrib{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:6px;align-items:center;font-size:13px;margin:3px 0}
@@ -109,9 +109,8 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wine);height:28
 .top .wrap{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
 .brand h1{font-size:28px}
 .sub{font-size:13px}
-.nav{margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-6px}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;padding:10px 12px}
+.nav{margin-left:-8px;flex-wrap:wrap;gap:2px}
+.nav a{padding:8px 10px;font-size:15px}
 .panel{padding:14px}
 .hero p.lead{font-size:16px}
 .bsel{width:100%}
