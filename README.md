@@ -4,7 +4,7 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 
 ## Modules
 
-- **Overview**: introduction to the platform, its modules and roadmap
+- **Overview**: introduction to the platform and its modules
 - **Compliance engine**: state shipping rules, a shipment compliance check, a permit vault with renewal alerts, and federal label (COLA) status
 - **Quality lab**: lab results feed a predicted quality score and regulatory limit checks (SO₂, volatile acidity)
 - **Traceability**: batch timeline from harvest to release, with a QR bottle passport
