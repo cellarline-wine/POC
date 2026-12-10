@@ -33,19 +33,11 @@ const store = {
 };
 
 /* =========================================================
-   Sample business data
+   Reference data
    ========================================================= */
 const uid = () => Math.random().toString(36).slice(2, 10);
 const load = (k, seed) => { const v = store.get("localStorage", k, null); if (Array.isArray(v)) return v; const s = seed(); store.set("localStorage", k, s); return s; };
-const K = {wines: "cl_wines_v1", permits: "cl_permits_v1", ships: "cl_ships_v1", rems: "cl_rems_v1"};
-let WINES = load(K.wines, () => [
-  {id: "w1", name: "Ridgeback Cabernet", abv: 14.5, cola: "24117001000231", colaOk: true},
-  {id: "w2", name: "Lowfield Pinot Noir", abv: 13.2, cola: "24131001000418", colaOk: true},
-  {id: "w3", name: "Glasshouse Riesling", abv: 11.8, cola: "24160001000552", colaOk: true},
-  {id: "w4", name: "Coastline Chardonnay", abv: 13.6, cola: "24102001000127", colaOk: true},
-  {id: "w5", name: "Paso Garnacha Rosé", abv: 12.5, cola: "", colaOk: false},
-  {id: "w6", name: "Basalt Brut", abv: 12, cola: "24088001000309", colaOk: true}
-]);
+const K = {rems: "cl_rems_v2"};
 const RULES = {
   CA: {name: "California", winery: true, retail: true, cap: null, note: "Permit required"},
   NY: {name: "New York", winery: true, retail: false, cap: null, note: "Permit required"},
@@ -57,19 +49,6 @@ const RULES = {
   DE: {name: "Delaware", winery: false, retail: false, cap: null, note: "DTC not permitted"},
   UT: {name: "Utah", winery: false, retail: false, cap: null, note: "DTC prohibited"}
 };
-let PERMITS = load(K.permits, () => [
-  {id: uid(), level: "federal", name: "Federal Basic Permit (winery)", where: "TTB", ref: "BWN-CA-21045", exp: ""},
-  {id: uid(), level: "federal", name: "Bonded winery registration and bond", where: "TTB", ref: "BW-CA-21045", exp: ""},
-  {id: uid(), level: "federal", name: "Food facility registration renewal", where: "FDA", ref: "18204466123", exp: `${today.getFullYear() % 2 ? today.getFullYear() + 1 : today.getFullYear()}-12-31`},
-  {id: uid(), level: "state", name: "Direct Shipper", where: "CA", ref: "DS-CA-0412", exp: "2027-06-30"},
-  {id: uid(), level: "state", name: "Direct Shipper", where: "NY", ref: "DS-NY-1187", exp: "2027-02-28"},
-  {id: uid(), level: "state", name: "Direct Shipper", where: "TX", ref: "DS-TX-5521", exp: "2026-12-31"},
-  {id: uid(), level: "state", name: "Direct Shipper", where: "FL", ref: "DS-FL-0098", exp: "2027-09-30"},
-  {id: uid(), level: "state", name: "Direct Wine Shipper License", where: "AL", ref: "DWS-AL-332", exp: "2026-11-30"},
-  {id: uid(), level: "state", name: "Direct Shipper", where: "MN", ref: "DS-MN-7740", exp: "2027-04-30"}
-]);
-const permitFor = st => PERMITS.filter(p => p.level === "state" && p.where === st).sort((a, b) => (b.exp || "9999").localeCompare(a.exp || "9999"))[0];
-const statusOf = exp => { if (!exp) return ["ok", "No expiry"]; const d = daysTo(exp); return d < 0 ? ["bad", "Expired"] : d < 45 ? ["warn", `Due in ${d} days`] : ["ok", "Active"]; };
 
 /* Federal excise tax: 26 U.S.C. 5041 rates and CBMA credits (per wine gallon) */
 const WINE_CREDIT = [1.0, 0.90, 0.535];
@@ -117,26 +96,14 @@ function periods(freq, count) {
 /* =========================================================
    Audit log
    ========================================================= */
-const AUDIT_KEY = "cl_audit_v2";
-let audit = store.get("localStorage", AUDIT_KEY, null);
-if (!Array.isArray(audit)) {
-  const ago = (d, h, m) => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(h, m, 0, 0); return t.toISOString(); };
-  audit = [
-    [0, 9, 12, "admin", "Access", "Signed in", "Password sign-in", "ok"],
-    [1, 17, 40, "maria@cellarline.app", "Compliance", "Shipment check", "Ridgeback Cabernet · 6 bottles to CA", "ok"],
-    [1, 16, 5, "maria@cellarline.app", "Compliance", "Shipment check", "Basalt Brut · 2 bottles to UT: state does not allow winery DTC", "bad"],
-    [1, 11, 22, "jon@cellarline.app", "Taxation", "Federal excise calculated", "Still wine, 16% ABV or less · 2,400.0 gal · net $168.00", "ok"],
-    [2, 15, 2, "unknown@example.com", "Access", "Sign-in failed", "Unknown email", "bad"],
-    [2, 10, 31, "admin", "Users", "User registered", "jon@cellarline.app · Standard user", "ok"],
-    [3, 14, 18, "maria@cellarline.app", "Compliance", "Shipment check", "Glasshouse Riesling · 36 bottles to MN: exceeds 2-case cap", "bad"],
-    [3, 9, 50, "admin", "Compliance", "Permit renewal reminder", "TX Direct Shipper expires 2026-12-31", "warn"],
-    [4, 13, 6, "admin", "Users", "User registered", "maria@cellarline.app · Standard user", "ok"]
-  ].map(r => ({t: ago(r[0], r[1], r[2]), u: r[3], c: r[4], a: r[5], d: r[6], r: r[7]}));
-  store.set("localStorage", AUDIT_KEY, audit);
-}
+const AUDIT_KEY = "cl_audit_v3";
+let audit = store.get("localStorage", AUDIT_KEY, []);
+if (!Array.isArray(audit)) audit = [];
+const USER_CATS = ["Access", "Users"];
 function log(c, a, d, r = "ok", user) {
   const s = session();
-  audit.unshift({t: new Date().toISOString(), u: user || (s && s.email) || "anonymous", c, a, d, r});
+  const u = user || (s && s.email) || "anonymous", acct = users.find(x => x.email === u);
+  audit.unshift({t: new Date().toISOString(), u, ro: acct ? (acct.role === "admin" ? "Administrator" : "Standard") : "Not registered", c, a, d, r});
   if (audit.length > 1000) audit.length = 1000;
   store.set("localStorage", AUDIT_KEY, audit);
 }
@@ -178,7 +145,7 @@ function touch() { const s = store.get("sessionStorage", SESSION_KEY, null); if 
 /* =========================================================
    Routing and access control
    ========================================================= */
-const VIEWS = ["home", "login", "input", "compliance", "audit", "taxation", "users"];
+const VIEWS = ["home", "login", "start", "input", "compliance", "audit", "taxation", "users"];
 const PROTECTED = {input: "Input Data", compliance: "Compliance", audit: "Audit", taxation: "Taxation", users: "Users"};
 let pending = null;
 
@@ -188,32 +155,35 @@ function chrome() {
   $$("[data-auth]").forEach(e => e.hidden = !s);
   $$("[data-admin]").forEach(e => e.hidden = !(s && s.role === "admin"));
   $("#whoEmail").textContent = s ? s.email : "";
+  $("#brandLink").setAttribute("href", s ? "#start" : "#home");
 }
 function show(v) {
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   $$("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
-  if (v === "audit") renderAudit(true);
+  if (v === "audit") setAview(aview);
   if (v === "users") renderUsers();
   if (v === "compliance") renderCompliance();
   if (v === "input") renderInput();
-  if (v === "taxation") { $("#tytd").value = Math.round(ytdRemovals().gal * 10) / 10; calcTax(); }
+  if (v === "taxation") { const g = Math.round(ytdRemovals().gal * 10) / 10; $("#tytd").value = g || ""; calcTax(); }
   if (v === "login") setTimeout(() => $("#lemail").focus(), 50);
+  if (v === "start") { const s = session(); $("#hello").textContent = s ? `Welcome, ${s.email}` : "Welcome"; }
 }
 function route() {
   chrome();
   const h = location.hash.slice(1);
   let v = VIEWS.includes(h) ? h : "home";
   const s = session();
-  if (v === "login" && s) { location.replace("#home"); return; }
+  if (v === "login" && s) { location.replace("#start"); return; }
+  if (v === "start" && !s) { location.replace("#home"); return; }
   if (PROTECTED[v] && !s) {
     pending = v;
     $("#loginNote").textContent = `Log in to open ${PROTECTED[v]}.`;
     v = "login";
   } else if (v === "users" && s.role !== "admin") {
     toast("Only administrators can open Users.");
-    location.replace("#home"); return;
+    location.replace("#start"); return;
   } else if (v === "login") {
-    $("#loginNote").textContent = "Use the account your administrator created for you.";
+    $("#loginNote").textContent = "Log in, or create an account if you're new.";
   }
   show(v);
   window.scrollTo(0, 0);
@@ -258,7 +228,7 @@ $("#loginForm").addEventListener("submit", async e => {
     log("Access", "Signed in", "Password sign-in", "ok", u.email);
     $("#loginForm").reset();
     toast(`Signed in as ${u.email}`);
-    const go = pending || "home"; pending = null;
+    const go = pending || "start"; pending = null;
     if (location.hash === "#" + go) route(); else location.hash = go;
   } finally { btn.disabled = false; btn.textContent = "Log in"; }
 });
@@ -269,6 +239,28 @@ $("#logout").addEventListener("click", () => {
   store.del("sessionStorage", SESSION_KEY);
   toast("You're signed out.");
   if (location.hash === "#home") route(); else location.hash = "home";
+});
+
+$("#selfReg").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#serr"), ok = $("#sok"), btn = $("#sbtn");
+  err.textContent = ""; ok.textContent = "";
+  const email = $("#semail").value.trim().toLowerCase(), pw = $("#spass").value, pw2 = $("#spass2").value;
+  if (!EMAIL_RE.test(email)) { err.textContent = "Enter a valid email address."; $("#semail").focus(); return; }
+  if (findUser(email)) { err.textContent = "An account with this email already exists. Log in instead."; $("#semail").focus(); return; }
+  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) { err.textContent = "Password needs at least 8 characters, with a letter and a number."; $("#spass").focus(); return; }
+  if (pw !== pw2) { err.textContent = "Passwords don't match."; $("#spass2").focus(); return; }
+  if (!cryptoOk) { err.textContent = "Creating an account needs a secure (HTTPS) connection."; return; }
+  btn.disabled = true; btn.textContent = "Creating…";
+  try {
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    users.push({email, role: "user", salt, hash: await hashPw(pw, salt), iter: ITER, created: new Date().toISOString(), last: null, active: true, self: true});
+    saveUsers();
+    log("Users", "Account created (self-registration)", `${email} · Standard user`, "ok", email);
+    $("#selfReg").reset();
+    ok.textContent = "Account created. Log in with your email and password.";
+    $("#lemail").value = email; $("#lpass").focus();
+  } finally { btn.disabled = false; btn.textContent = "Create account"; }
 });
 
 /* =========================================================
@@ -288,66 +280,58 @@ function selectTab(t) {
 }
 
 let seller = "winery";
-function check(st, sel, w, nBottles, ytdCases) {
+function check(st, sel, perm, cola, nBottles, ytdCases) {
   const r = RULES[st], out = [];
   if (!r) return [{s: "bad", t: "Unknown state"}];
   const allowed = sel === "winery" ? r.winery : r.retail;
-  out.push({s: "ok", t: "Buyer age verified (21+) by ID service"});
-  out.push(!w ? {s: "bad", t: "Wine not found"} : w.colaOk ? {s: "ok", t: `${w.name} has an approved federal label (COLA)`} : {s: "bad", t: `${w.name} has no approved COLA yet`});
+  out.push(cola === "ok" ? {s: "ok", t: "Wine has an approved federal label (COLA)"} : {s: "bad", t: "Wine needs an approved COLA before interstate sale"});
   out.push({s: allowed ? "ok" : "bad", t: allowed ? `${r.name} accepts ${sel} direct shipments` : `${r.name} does not allow ${sel} direct shipments`});
   if (allowed) {
-    const p = permitFor(st), dl = p && p.exp ? daysTo(p.exp) : null;
-    out.push(!p ? {s: "bad", t: `No shipping permit on file for ${st}`} : dl === null ? {s: "ok", t: `${st} permit on file (no expiry)`} : dl < 0 ? {s: "bad", t: `${st} permit expired ${-dl} days ago`} : dl < 45 ? {s: "warn", t: `${st} permit valid, renews in ${dl} days`} : {s: "ok", t: `${st} permit valid until ${fmtDate(parseD(p.exp))}`});
+    out.push({ok: {s: "ok", t: `${st} shipping permit is active`}, warn: {s: "warn", t: `${st} shipping permit expires within 45 days`}, bad: {s: "bad", t: `${st} shipping permit has expired`}, none: {s: "bad", t: `No ${st} shipping permit`}}[perm]);
     if (r.cap) { const after = ytdCases + nBottles / 12; out.push(after > r.cap ? {s: "bad", t: `Exceeds ${r.cap}-case annual cap (${after.toFixed(1)} cases after this shipment)`} : {s: "ok", t: `Within ${r.cap}-case annual cap (${after.toFixed(1)} after shipment)`}); }
   }
-  if (nBottles < 1) out.push({s: "bad", t: "Shipment has no bottles"});
-  out.push({s: "ok", t: "Carrier will require an adult signature"});
+  if (nBottles < 1) out.push({s: "bad", t: "Enter the number of bottles"});
+  out.push({s: "ok", t: "Buyer must be 21+; carrier collects an adult signature"});
   return out;
 }
 function runCheck() {
-  const st = $("#state").value, w = WINES.find(x => x.id === $("#wine").value);
+  const st = $("#state").value, perm = $("#perm").value, cola = $("#cola").value;
   const nb = Math.max(0, Math.floor(+$("#nb").value || 0)), ytd = Math.max(0, +$("#ytd").value || 0);
-  const res = check(st, seller, w, nb, ytd);
+  const res = check(st, seller, perm, cola, nb, ytd);
   $("#verdict").innerHTML = res.map(x => `<li class="${x.s}"><b>${ICON[x.s]}</b><span style="color:var(--ink)">${esc(x.t)}</span></li>`).join("");
   const fail = res.find(x => x.s === "bad"), warn = res.find(x => x.s === "warn");
   $("#msg").innerHTML = fail ? `<span class="bad">This shipment would be blocked.</span>` : "";
-  return {st, w, nb, fail, warn};
+  return {st, nb, fail, warn};
 }
 $("#state").innerHTML = Object.entries(RULES).map(([k, r]) => `<option value="${k}">${esc(r.name)} (${k})</option>`).join("");
-function fillWineSelect(sel) { const el = $(sel), cur = el.value; el.innerHTML = WINES.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join(""); if (WINES.some(w => w.id === cur)) el.value = cur; }
-fillWineSelect("#wine");
 $("#seller").addEventListener("click", e => {
   const v = e.target.dataset.v; if (!v) return; seller = v;
   $$("#seller button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); runCheck();
 });
-["#state", "#ytd", "#nb", "#wine"].forEach(s => $(s).addEventListener("input", runCheck));
+["#state", "#ytd", "#nb", "#perm", "#cola"].forEach(s => $(s).addEventListener("input", runCheck));
 $("#checkout").addEventListener("click", () => {
   const r = runCheck();
-  const detail = `${r.w.name} · ${r.nb} bottles to ${r.st}` + (r.fail ? `: ${r.fail.t}` : "");
-  log("Compliance", "Shipment check", detail, r.fail ? "bad" : r.warn ? "warn" : "ok");
-  $("#msg").innerHTML = r.fail ? `<span class="bad">Blocked shipment logged in Audit.</span>` : `<span class="ok">Passed shipment logged in Audit.</span>`;
+  log("Compliance", "Shipment check", `${r.nb} bottles to ${r.st} · ${seller}` + (r.fail ? `: ${r.fail.t}` : r.warn ? `: ${r.warn.t}` : ""), r.fail ? "bad" : r.warn ? "warn" : "ok");
+  $("#msg").innerHTML = r.fail ? `<span class="bad">Blocked result logged in Audit.</span>` : `<span class="ok">Result logged in Audit.</span>`;
 });
 
 function renderCompliance() {
   const q = periods("quarterly", 1)[0];
-  const pending = WINES.filter(w => !w.colaOk).length;
-  const FED = PERMITS.filter(p => p.level === "federal").map(p => { const s = statusOf(p.exp); return [p.name, p.where, p.ref || "–", p.exp || null, s[0], s[1]]; });
-  FED.push(["Excise Tax Return (TTB F 5000.24)", "TTB", "Quarterly filer", ymd(q.due), null]);
-  FED.push(["Label approvals (COLA)", "TTB", `${WINES.length - pending} of ${WINES.length} approved`, null, pending ? "warn" : "ok", pending ? `${pending} pending` : "All approved"]);
-  $("#fedreq").innerHTML = FED.map(f => {
-    let cls = f[4], lab = f[5];
-    if (!cls) { const d = daysTo(f[3]); cls = d < 0 ? "bad" : d < 45 ? "warn" : "ok"; lab = d < 0 ? "Overdue" : d < 45 ? `Due in ${d} days` : "On track"; }
-    return `<tr><td data-l="Requirement">${esc(f[0])}</td><td data-l="Agency">${f[1]}</td><td data-l="Reference">${esc(f[2])}</td><td data-l="Renew / due" class="n">${f[3] ? fmtDate(parseD(f[3])) : "–"}</td><td data-l="Status"><span class="pill ${cls}">${esc(lab)}</span></td></tr>`;
-  }).join("");
-  $("#colas").innerHTML = WINES.map(w => `<tr><td data-l="Wine">${esc(w.name)}</td><td data-l="COLA ID" style="font-variant-numeric:tabular-nums">${esc(w.cola || "Not yet issued")}</td><td data-l="Status"><span class="pill ${w.colaOk ? "ok" : "warn"}">${w.colaOk ? "Approved" : "Pending"}</span></td></tr>`).join("");
-  $("#fkpi").innerHTML = kpis([[`${WINES.length - pending} / ${WINES.length}`, "labels with an approved COLA"], [fmtDate(q.due), "next federal excise return due"], [PERMITS.filter(p => p.level === "federal" && statusOf(p.exp)[0] !== "bad").length, "federal permits in good standing"]]);
-
+  const lastEnd = new Date(today.getFullYear(), today.getMonth(), 0), due5120 = new Date(lastEnd); due5120.setDate(due5120.getDate() + 15);
+  const repLast = REPORTS.find(r => r.p === "M" + (lastEnd.getMonth() + 1) && r.y === lastEnd.getFullYear());
+  const latest = [...REPORTS].sort((a, b) => b.end.localeCompare(a.end))[0];
+  const dueTag = d => { const n = Math.round((d - today) / 864e5); return n < 0 ? ["bad", "Overdue"] : n < 15 ? ["warn", `Due in ${n} day${n === 1 ? "" : "s"}`] : ["ok", `Due in ${n} days`]; };
+  const FED = [
+    ["Federal Basic Permit (winery)", "TTB", "TTB F 5000.8", null, latest && latest.rReg ? ["ok", `Registry ${latest.rReg}`] : ["", "Not on file"]],
+    ["Label approval for each wine (COLA)", "TTB", "TTB F 5100.31", null, ["", "Before bottling"]],
+    ["Report of Wine Premises Operations", "TTB", "TTB F 5120.17", due5120, repLast ? ["ok", `${periodLabel(repLast.y, repLast.p)} saved`] : dueTag(due5120)],
+    ["Excise Tax Return (quarterly filer)", "TTB", "TTB F 5000.24", q.due, dueTag(q.due)]
+  ];
+  $("#fedreq").innerHTML = FED.map(f => `<tr><td data-l="Requirement">${esc(f[0])}</td><td data-l="Agency">${f[1]}</td><td data-l="Form">${esc(f[2])}</td><td data-l="Next due" class="n">${f[3] ? fmtDate(f[3]) : "–"}</td><td data-l="Status">${f[4][0] ? `<span class="pill ${f[4][0]}">${esc(f[4][1])}</span>` : `<span class="small">${esc(f[4][1])}</span>`}</td></tr>`).join("");
+  $("#fkpi").innerHTML = kpis([[REPORTS.length, "TTB reports saved"], [fmtDate(due5120), "next 5120.17 report due"], [fmtDate(q.due), "next quarterly excise return due"]]);
   $("#rules").innerHTML = Object.values(RULES).map(r => `<tr><td data-l="State">${esc(r.name)}</td><td data-l="Winery DTC" class="${r.winery ? "ok" : "bad"}">${r.winery ? "Allowed" : "Blocked"}</td><td data-l="Retailer DTC" class="${r.retail ? "ok" : "bad"}">${r.retail ? "Allowed" : "Blocked"}</td><td data-l="Annual cap" class="n">${r.cap ? r.cap + " cases" : "None"}</td><td data-l="Note">${esc(r.note)}</td></tr>`).join("");
-  const sp = PERMITS.filter(p => p.level === "state");
-  $("#permits").innerHTML = sp.map(p => { const c = statusOf(p.exp); return `<tr><td data-l="Permit">${esc(p.name)}</td><td data-l="State">${esc(p.where)}</td><td data-l="Expires" class="n">${p.exp ? fmtDate(parseD(p.exp)) : "–"}</td><td data-l="Status"><span class="pill ${c[0]}">${esc(c[1])}</span></td></tr>`; }).join("") || `<tr><td colspan="4" class="small">No state permits yet. Add them in Input Data.</td></tr>`;
-  const exp = sp.filter(p => p.exp && daysTo(p.exp) < 45).length;
-  $("#ckpi").innerHTML = kpis([[`${Object.values(RULES).filter(r => r.winery).length} / ${Object.keys(RULES).length}`, "states open to winery DTC"], [sp.length, "state permits on file"], [exp, "permits expired or due in 45 days"], [SHIPS.filter(s => s.res === "bad").length, "recorded shipments blocked"]]);
-  fillWineSelect("#wine");
+  const R_ = Object.values(RULES);
+  $("#ckpi").innerHTML = kpis([[`${R_.filter(r => r.winery).length} / ${R_.length}`, "states open to winery DTC"], [R_.filter(r => r.cap).length, "states with an annual cap"], [audit.filter(e => e.a === "Shipment check").length, "shipment checks logged"]]);
   runCheck();
 }
 const kpis = arr => arr.map(k => `<div class="kpi"><b>${esc(k[0])}</b><span class="small">${esc(k[1])}</span></div>`).join("");
@@ -355,26 +339,43 @@ const kpis = arr => arr.map(k => `<div class="kpi"><b>${esc(k[0])}</b><span clas
 /* =========================================================
    Audit view
    ========================================================= */
-let shown = 25;
-function filtered() {
-  const q = $("#aq").value.trim().toLowerCase(), c = $("#acat").value, r = $("#ares").value;
-  return audit.filter(e => (!c || e.c === c) && (!r || e.r === r) && (!q || `${e.u} ${e.a} ${e.d}`.toLowerCase().includes(q)));
+let shown = 25, aview = "user";
+const ACTIONS = {user: ["Signed in", "Signed out", "Sign-in failed", "Account created (self-registration)", "User registered", "User enabled", "User disabled", "User removed"], data: null};
+function setAview(v) {
+  aview = v;
+  $("#adesc").textContent = v === "user" ? "Sign-ins, sign-outs, failed sign-in attempts and account changes, by user." : "TTB form uploads and saved reports, shipment checks, tax calculations and exports.";
+  const cats = v === "user" ? ACTIONS.user : [...new Set(audit.filter(e => !USER_CATS.includes(e.c)).map(e => e.a))].sort();
+  $("#acat").innerHTML = `<option value="">All actions</option>` + cats.map(a => `<option>${esc(a)}</option>`).join("");
+  renderAudit(true);
 }
+$$("#atabs [role=tab]").forEach(t => t.addEventListener("click", () => setAview(t.dataset.log)));
+const logSet = () => audit.filter(e => aview === "user" ? USER_CATS.includes(e.c) : !USER_CATS.includes(e.c));
+function filtered() {
+  const q = $("#aq").value.trim().toLowerCase(), a = $("#acat").value, r = $("#ares").value;
+  return logSet().filter(e => (!a || e.a === a) && (!r || e.r === r) && (!q || `${e.u} ${e.ro || ""} ${e.a} ${e.d}`.toLowerCase().includes(q)));
+}
+const dOnly = iso => new Date(iso).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
+const tOnly = iso => new Date(iso).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", second: "2-digit"});
 function renderAudit(reset) {
   if (reset) shown = 25;
-  const list = filtered();
-  const fails = audit.filter(e => e.c === "Access" && e.r === "bad").length;
-  const blocked = audit.filter(e => e.c === "Compliance" && e.r === "bad").length;
-  $("#akpi").innerHTML = kpis([[audit.length, "events recorded"], [fails, "failed sign-ins"], [blocked, "blocked shipments"], [audit.filter(e => e.c === "Users").length, "user changes"]]);
-  $("#acount").textContent = `Showing ${Math.min(shown, list.length)} of ${list.length} events`;
-  $("#alog").innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td data-l="Time" class="when">${esc(fmtTime(e.t))}</td><td data-l="User" class="em">${esc(e.u)}</td><td data-l="Category">${esc(e.c)}</td><td data-l="Action">${esc(e.a)}</td><td data-l="Detail">${esc(e.d) || "–"}</td><td data-l="Result"><span class="pill ${e.r}">${RES_LABEL[e.r] || esc(e.r)}</span></td></tr>`).join("") : `<tr><td colspan="6" class="small">No events match these filters.</td></tr>`;
+  const set = logSet(), list = filtered();
+  const todayStr = dOnly(new Date().toISOString());
+  $("#akpi").innerHTML = aview === "user"
+    ? kpis([[set.length, "user actions"], [set.filter(e => e.a === "Signed in").length, "successful sign-ins"], [set.filter(e => e.a === "Sign-in failed").length, "failed sign-ins"], [new Set(set.map(e => e.u)).size, "different users"]])
+    : kpis([[set.length, "activities"], [set.filter(e => /5120/.test(e.a)).length, "TTB form uploads and saves"], [set.filter(e => e.c === "Compliance" && e.r === "bad").length, "blocked shipment checks"], [set.filter(e => dOnly(e.t) === todayStr).length, "today"]]);
+  $("#acount").textContent = set.length ? `Showing ${Math.min(shown, list.length)} of ${list.length} entries` : "";
+  const empty = set.length ? "No entries match these filters." : (aview === "user" ? "No user actions yet. Sign-ins and account changes will appear here." : "No activity yet. Uploads, saved reports, checks and calculations will appear here.");
+  $("#alog").innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td data-l="Date" class="when">${esc(dOnly(e.t))}</td><td data-l="Time" class="when">${esc(tOnly(e.t))}</td><td data-l="User" class="em">${esc(e.u)}</td><td data-l="Role">${esc(e.ro || "–")}</td><td data-l="Action">${esc(e.a)}</td><td data-l="Details">${esc(e.d) || "–"}</td><td data-l="Result"><span class="pill ${e.r}">${RES_LABEL[e.r] || esc(e.r)}</span></td></tr>`).join("") : `<tr><td colspan="7" class="small">${empty}</td></tr>`;
   $("#amore").hidden = list.length <= shown;
 }
 ["#aq", "#acat", "#ares"].forEach(s => $(s).addEventListener("input", () => renderAudit(true)));
 $("#amore").addEventListener("click", () => { shown += 25; renderAudit(false); });
 $("#aexport").addEventListener("click", async () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = ["Time,User,Category,Action,Detail,Result", ...filtered().map(e => [e.t, e.u, e.c, e.a, e.d, RES_LABEL[e.r] || e.r].map(q).join(","))].join("\r\n");
+  const rows = filtered();
+  if (!rows.length) { toast("Nothing to export yet."); return; }
+  const csv = ["Date,Time,User,Role,Action,Details,Result", ...rows.map(e => [dOnly(e.t), tOnly(e.t), e.u, e.ro || "", e.a, e.d, RES_LABEL[e.r] || e.r].map(q).join(","))].join("\r\n");
+  const name = `cellarline-${aview === "user" ? "user-action" : "activity"}-logs-${ymd(today)}.csv`;
   const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (framed) {
     try { await navigator.clipboard.writeText(csv); toast("Downloads are blocked in this preview, so the CSV was copied to your clipboard."); }
@@ -383,10 +384,9 @@ $("#aexport").addEventListener("click", async () => {
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
-  a.download = `cellarline-audit-${ymd(today)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  log("Access", "Audit log exported", `${filtered().length} events`, "ok");
+  log("Data", "Audit logs exported", `${aview === "user" ? "User Action Logs" : "Activity Logs"} · ${rows.length} entries`, "ok");
 });
 
 /* =========================================================
@@ -418,7 +418,7 @@ function calcTax() {
   $("#teff").textContent = gal ? `Effective rate ${usd(t.net / gal)} per gallon. Credits apply to the first 750,000 gallons removed in a calendar year.` : "";
   const sug = ytdTax <= 1000 ? "annual" : ytdTax <= 50000 ? "quarterly" : "semimonthly";
   const y = ytdRemovals();
-  $("#tytdsum").innerHTML = `<p class="small" style="margin:0 0 6px">Recorded removals this year</p><div class="line"><span>${y.n} removal${y.n === 1 ? "" : "s"} · ${num(y.gal, 1)} gal</span><b>${usd(y.net)}</b></div><p class="small" style="margin:6px 0 0">Net federal tax after ${usd(y.credit)} in credits. <a href="#input">Upload a TTB form</a></p>`;
+  $("#tytdsum").innerHTML = `<p class="small" style="margin:0 0 6px">Taxpaid removals from saved TTB reports this year</p><div class="line"><span>${y.n} removal${y.n === 1 ? "" : "s"} · ${num(y.gal, 1)} gal</span><b>${usd(y.net)}</b></div><p class="small" style="margin:6px 0 0">Net federal tax after ${usd(y.credit)} in credits. <a href="#input">Upload a TTB form</a></p>`;
   $("#tfhint").innerHTML = `Tax so far this year, including this period: <strong>${usd(ytdTax)}</strong>. That fits <strong>${sug}</strong> filing, if last year's tax was within the same limit.`;
   return {cls, gal, t};
 }
@@ -510,17 +510,8 @@ $("#regForm").addEventListener("submit", async e => {
    Input Data: shipments, removals, forms
    ========================================================= */
 const yr = today.getFullYear();
-let SHIPS = load(K.ships, () => [
-  [`${yr}-11-28`, "w1", "CA", 6, "winery", 1], [`${yr}-12-02`, "w6", "UT", 2, "winery", 0],
-  [`${yr}-12-04`, "w3", "MN", 36, "winery", 0], [`${yr}-12-08`, "w2", "NY", 3, "winery", 0]
-].map(([date, wineId, st, nb, seller, ytd]) => {
-  const w = WINES.find(x => x.id === wineId), res = check(st, seller, w, nb, ytd), fail = res.find(x => x.s === "bad"), warn = res.find(x => x.s === "warn");
-  return {id: uid(), date, wineId, wine: w ? w.name : "", st, nb, seller, ytd, res: fail ? "bad" : warn ? "warn" : "ok", reason: fail ? fail.t : warn ? warn.t : ""};
-}));
-let REMS = load(K.rems, () => [
-  [`${yr}-01-15`, "s16", 1800], [`${yr}-03-20`, "s16", 2600], [`${yr}-06-10`, "spk", 900], [`${yr}-09-05`, "s16", 3100], [`${yr}-11-18`, "s16", 2200]
-].map(([date, cls, gal]) => ({id: uid(), date, cls, gal, src: "manual"})));
-const save = k => store.set("localStorage", K[k], {wines: WINES, permits: PERMITS, ships: SHIPS, rems: REMS}[k]);
+let REMS = load(K.rems, () => []);
+const save = k => store.set("localStorage", K[k], {rems: REMS}[k]);
 const isAdmin = () => { const s = session(); return !!(s && s.role === "admin"); };
 
 function ytdRemovals() {
