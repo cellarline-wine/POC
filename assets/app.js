@@ -106,20 +106,20 @@ function periods(freq, count) {
 /* =========================================================
    Audit log
    ========================================================= */
-const AUDIT_KEY = "cl_audit_v1";
+const AUDIT_KEY = "cl_audit_v2";
 let audit = store.get("localStorage", AUDIT_KEY, null);
 if (!Array.isArray(audit)) {
   const ago = (d, h, m) => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(h, m, 0, 0); return t.toISOString(); };
   audit = [
-    [0, 9, 12, "admin@cellarline.app", "Access", "Signed in", "Password sign-in", "ok"],
+    [0, 9, 12, "admin", "Access", "Signed in", "Password sign-in", "ok"],
     [1, 17, 40, "maria@cellarline.app", "Compliance", "Shipment check", "Ridgeback Cabernet · 6 bottles to CA", "ok"],
     [1, 16, 5, "maria@cellarline.app", "Compliance", "Shipment check", "Basalt Brut · 2 bottles to UT: state does not allow winery DTC", "bad"],
     [1, 11, 22, "jon@cellarline.app", "Taxation", "Federal excise calculated", "Still wine, 16% ABV or less · 2,400.0 gal · net $168.00", "ok"],
     [2, 15, 2, "unknown@example.com", "Access", "Sign-in failed", "Unknown email", "bad"],
-    [2, 10, 31, "admin@cellarline.app", "Users", "User registered", "jon@cellarline.app · Standard user", "ok"],
+    [2, 10, 31, "admin", "Users", "User registered", "jon@cellarline.app · Standard user", "ok"],
     [3, 14, 18, "maria@cellarline.app", "Compliance", "Shipment check", "Glasshouse Riesling · 36 bottles to MN: exceeds 2-case cap", "bad"],
-    [3, 9, 50, "admin@cellarline.app", "Compliance", "Permit renewal reminder", "TX Direct Shipper expires 2026-12-31", "warn"],
-    [4, 13, 6, "admin@cellarline.app", "Users", "User registered", "maria@cellarline.app · Standard user", "ok"]
+    [3, 9, 50, "admin", "Compliance", "Permit renewal reminder", "TX Direct Shipper expires 2026-12-31", "warn"],
+    [4, 13, 6, "admin", "Users", "User registered", "maria@cellarline.app · Standard user", "ok"]
   ].map(r => ({t: ago(r[0], r[1], r[2]), u: r[3], c: r[4], a: r[5], d: r[6], r: r[7]}));
   store.set("localStorage", AUDIT_KEY, audit);
 }
@@ -133,7 +133,7 @@ function log(c, a, d, r = "ok", user) {
 /* =========================================================
    Users, password hashing, session
    ========================================================= */
-const USERS_KEY = "cl_users_v1", SESSION_KEY = "cl_session_v1", LOCK_KEY = "cl_lock_v1";
+const USERS_KEY = "cl_users_v2", SESSION_KEY = "cl_session_v2", LOCK_KEY = "cl_lock_v1";
 const ITER = 150000, IDLE_MS = 30 * 60 * 1000, MAX_TRIES = 5, LOCK_MS = 60 * 1000;
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -148,7 +148,7 @@ const sameStr = (a, b) => { if (a.length !== b.length) return false; let x = 0; 
 
 let users = store.get("localStorage", USERS_KEY, null);
 if (!Array.isArray(users) || !users.some(u => u.role === "admin")) {
-  users = [{email: "admin@cellarline.app", role: "admin", salt: "N8Ww49XITs3Qv/Sw+SM0XA==", hash: "dItDjaFrsM00W3RAp4BvxikG96bVWItn49jyHWO3lMw=", iter: ITER, created: new Date().toISOString(), last: null, active: true}];
+  users = [{email: "admin", role: "admin", salt: "VSS631sjXUUbgdpFQ3Zjwg==", hash: "23VSAT+FEBQOuMiAKs+viUp+xQOOX36ROYxWp0d3EW4=", iter: ITER, created: new Date().toISOString(), last: null, active: true}];
   store.set("localStorage", USERS_KEY, users);
 }
 const saveUsers = () => store.set("localStorage", USERS_KEY, users);
@@ -221,7 +221,7 @@ $("#loginForm").addEventListener("submit", async e => {
   const err = $("#lerr"), btn = $("#lbtn");
   const email = $("#lemail").value.trim().toLowerCase(), pw = $("#lpass").value;
   err.textContent = "";
-  if (!email || !pw) { err.textContent = "Enter your email and password."; return; }
+  if (!email || !pw) { err.textContent = "Enter your username or email and password."; return; }
   if (!cryptoOk) { err.textContent = "Sign-in needs a secure (HTTPS) connection."; return; }
   const locks = store.get("sessionStorage", LOCK_KEY, {});
   const lk = locks[email];
@@ -236,7 +236,7 @@ $("#loginForm").addEventListener("submit", async e => {
       store.set("sessionStorage", LOCK_KEY, locks);
       const why = !u ? "Unknown email" : !u.active ? "Account disabled" : "Wrong password";
       log("Access", "Sign-in failed", why + (n >= MAX_TRIES ? " · locked for 60 seconds" : ""), "bad", email);
-      err.textContent = u && !u.active && sameStr(h, u.hash) ? "This account is disabled. Contact your administrator." : "Email or password is incorrect.";
+      err.textContent = u && !u.active && sameStr(h, u.hash) ? "This account is disabled. Contact your administrator." : "Username or password is incorrect.";
       return;
     }
     delete locks[email]; store.set("sessionStorage", LOCK_KEY, locks);

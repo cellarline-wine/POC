@@ -13,7 +13,7 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 
 ## Sign-in
 
-- One administrator account is built in: `admin@cellarline.app`. The password is shared separately, not stored in this repo.
+- One administrator account is built in, with username `admin`. Change its password before real use.
 - Passwords are hashed with PBKDF2-SHA256 (150,000 iterations, random salt per user). Plain passwords are never stored.
 - Sessions end when the tab closes or after 30 minutes of inactivity. Five failed attempts lock that email for 60 seconds.
 - **POC limitation:** accounts and the audit log are kept in the browser's local storage, so each browser has its own copy, and a technical user could bypass the checks. Production needs a backend (API + database) for real authentication and a shared, tamper-proof audit log.
