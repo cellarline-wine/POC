@@ -5,11 +5,12 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 ## Modules
 
 - **Overview**: introduction to the platform and its modules (public)
+- **Input Data**: forms for wines and COLA status, federal and state permits, shipments (checked against the rules on save), tax removals, and the TTB F 5120.17 Report of Wine Premises Operations (Part I, Sections A and B) with automatic totals, balance checks and due date. Entries feed Compliance, Taxation and Audit
 - **Compliance**: federal level (TTB permits, excise return status, FDA registration, COLA label approvals) and state level (shipping rules, annual caps, permit vault, shipment compliance check)
 - **Audit**: log of sign-ins, compliance checks, tax calculations and user changes, with search, filters and CSV export
 - **Taxation**: federal excise tax calculator with small-producer (CBMA) credits, state wine excise rates, and TTB F 5000.24 filing dates
 - **Users** (administrators only): register users by email and password, set roles, disable or remove accounts
-- **Login**: email and password sign-in. Compliance, Audit, Taxation and Users require it
+- **Login**: username or email and password. Input Data, Compliance, Audit, Taxation and Users require it
 
 ## Sign-in
 
@@ -23,6 +24,7 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 - Federal excise rates and credits: 26 U.S.C. 5041 and TTB tax rate tables
 - TTB return periods and due dates: 27 CFR 24.271
 - State wine excise rates: Tax Foundation, January 2026
+- TTB F 5120.17 layout and due date (15th day after period end): TTB F 5120.17 (01/2018) instructions
 
 ## Project structure
 
