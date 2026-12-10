@@ -36,14 +36,20 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 
 ```
 index.html          Page markup (hash-routed views)
-assets/styles.css   Styles, responsive down to 360px wide
-assets/app.js       Data, sign-in and view logic (vanilla JS)
+assets/styles.src.css  Styles (edit this), responsive down to 360px wide
+assets/app.src.js      Data, sign-in and view logic (edit this; vanilla JS)
+assets/*.<hash>.*      Versioned copies that index.html loads
+tools/version_assets.py  Run after editing the two .src files
 assets/ttb5120-map.js  Field positions on TTB F 5120.17, for reading flattened PDFs
 assets/vendor/      PDF.js 3.11.174 (Apache 2.0), loaded only when a PDF is uploaded
 favicon.svg         Site icon
 vercel.json         Security headers (CSP and others) and caching
 robots.txt          Blocks search indexing while this is a POC
 ```
+
+## Editing code
+
+Edit `assets/app.src.js` or `assets/styles.src.css`, then run `python3 tools/version_assets.py`. It creates content-hashed copies and updates `index.html`, so browsers never keep running an old version after a deploy.
 
 ## Run locally
 
