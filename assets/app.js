@@ -99,7 +99,7 @@ function periods(freq, count) {
 const AUDIT_KEY = "cl_audit_v3";
 let audit = store.get("localStorage", AUDIT_KEY, []);
 if (!Array.isArray(audit)) audit = [];
-const USER_CATS = ["Access", "Users"];
+const USER_CATS = ["Access", "Users"]; // everything else (Data, Compliance, Taxation, Audit) shows in Activity Logs
 function log(c, a, d, r = "ok", user) {
   const s = session();
   const u = user || (s && s.email) || "anonymous", acct = users.find(x => x.email === u);
@@ -145,8 +145,8 @@ function touch() { const s = store.get("sessionStorage", SESSION_KEY, null); if 
 /* =========================================================
    Routing and access control
    ========================================================= */
-const VIEWS = ["home", "login", "start", "input", "compliance", "audit", "taxation", "users"];
-const PROTECTED = {input: "Input Data", compliance: "Compliance", audit: "Audit", taxation: "Taxation", users: "Users"};
+const VIEWS = ["home", "login", "start", "links", "input", "compliance", "audit", "taxation", "users"];
+const PROTECTED = {input: "Input Data", compliance: "Compliance", audit: "TTB Audit", taxation: "Taxation", users: "Users"};
 let pending = null;
 
 function chrome() {
@@ -160,8 +160,8 @@ function chrome() {
 function show(v) {
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   $$("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
-  if (v === "audit") setAview(aview);
-  if (v === "users") renderUsers();
+  if (v === "audit") renderAuditTTB();
+  if (v === "users") { renderUsers(); setAview(aview); }
   if (v === "compliance") renderCompliance();
   if (v === "input") renderInput();
   if (v === "taxation") { const g = Math.round(ytdRemovals().gal * 10) / 10; $("#tytd").value = g || ""; calcTax(); }
@@ -276,7 +276,10 @@ $$(".tabs").forEach(list => {
   });
 });
 function selectTab(t) {
-  [...t.closest(".tabs").querySelectorAll("[role=tab]")].forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+  const tabs = [...t.closest(".tabs").querySelectorAll("[role=tab]")];
+  tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+  tabs.forEach(x => { if (x.getAttribute("aria-controls") !== t.getAttribute("aria-controls")) $("#" + x.getAttribute("aria-controls")).hidden = true; });
+  $("#" + t.getAttribute("aria-controls")).hidden = false;
 }
 
 let seller = "winery";
@@ -343,12 +346,12 @@ let shown = 25, aview = "user";
 const ACTIONS = {user: ["Signed in", "Signed out", "Sign-in failed", "Account created (self-registration)", "User registered", "User enabled", "User disabled", "User removed"], data: null};
 function setAview(v) {
   aview = v;
-  $("#adesc").textContent = v === "user" ? "Sign-ins, sign-outs, failed sign-in attempts and account changes, by user." : "TTB form uploads and saved reports, shipment checks, tax calculations and exports.";
+  $("#adesc").textContent = v === "user" ? "Sign-ins, sign-outs, failed sign-in attempts and account changes, by user." : "TTB form uploads and saved reports, audit preparation, shipment checks, tax calculations and exports.";
   const cats = v === "user" ? ACTIONS.user : [...new Set(audit.filter(e => !USER_CATS.includes(e.c)).map(e => e.a))].sort();
   $("#acat").innerHTML = `<option value="">All actions</option>` + cats.map(a => `<option>${esc(a)}</option>`).join("");
   renderAudit(true);
 }
-$$("#atabs [role=tab]").forEach(t => t.addEventListener("click", () => setAview(t.dataset.log)));
+$$("#utabs [role=tab][data-log]").forEach(t => t.addEventListener("click", () => setAview(t.dataset.log)));
 const logSet = () => audit.filter(e => aview === "user" ? USER_CATS.includes(e.c) : !USER_CATS.includes(e.c));
 function filtered() {
   const q = $("#aq").value.trim().toLowerCase(), a = $("#acat").value, r = $("#ares").value;
@@ -815,6 +818,164 @@ const dz = $("#rDrop");
 ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
 dz.addEventListener("drop", e => importFile(e.dataTransfer.files[0]));
+
+/* =========================================================
+   TTB audit readiness (Tax Audit Division)
+   ========================================================= */
+const EK = "cl_engage_v1", TK = "cl_returns_v1", MK = "cl_auditman_v1";
+let ENG = store.get("localStorage", EK, null) || {type: "", letter: "", from: "", to: "", aud: "", phase: 0, notes: "", tir: {}};
+let RETURNS = load(TK, () => []);
+let MAN = store.get("localStorage", MK, null) || {year: yr, freq: "quarterly", inv: "", cbma: true, ans: {}};
+const saveMan = () => store.set("localStorage", MK, MAN);
+const PHASES = [["Planning", "Engagement letter and Taxpayer Information Request"], ["Opening conference", "Scope, timeline and winery tour"], ["Fieldwork", "Auditors trace records on site"], ["Closing conference", "Findings and corrective actions discussed"], ["Management letter", "Tax adjustments, violations, control weaknesses"]];
+const TIR = [["ret", "Support for excise tax returns (TTB F 5000.24), including tax adjustments"], ["rep", "Support for reports of wine operations (TTB F 5120.17)"], ["dl", "Electronic data of removals and sales (Excel or similar)"], ["rem", "Removal records: sales invoices and bills of lading"], ["inv", "Inventory records: count sheets, variances, reconciliation worksheets"], ["cbma", "CBMA credit calculations and supporting documents"], ["clm", "Claims: losses, credits, exports, abatements, refunds"]];
+const MONTH_N = m => new Date(2000, m - 1, 1).toLocaleString("en-US", {month: "short"});
+
+const periodStart = (y, p) => p === "Y" ? new Date(y, 0, 1) : p[0] === "Q" ? new Date(y, (+p[1] - 1) * 3, 1) : new Date(y, +p.slice(1) - 1, 1);
+const endVal = (r, sec, key, c) => r2(sec.inLines.reduce((s, [n]) => s + (r.v[key + n + c] || 0), 0) - sec.outLines.reduce((s, [n]) => s + (r.v[key + n + c] || 0), 0));
+const sumLines = (reps, keys) => reps.reduce((s, r) => s + keys.reduce((t, k) => t + COLS.reduce((u, [c]) => u + (r.v[k + c] || 0), 0), 0), 0);
+function reportTax(year, cbma) {
+  const reps = REPORTS.filter(r => r.y === year).sort((a, b) => a.end.localeCompare(b.end)); let run = 0, credit = 0; const out = {};
+  for (const r of reps) {
+    let t = 0;
+    for (const [c, , k] of COLS) { const g = (r.v["A14" + c] || 0) + (r.v["B8" + c] || 0); if (g > 0) { const ft = fedTax(TAX_CLASSES.find(x => x.k === k), g, run, cbma); t += ft.net; credit += ft.credit; run += g; } }
+    out[r.id] = r2(t);
+  }
+  return {out, credit, gal: run};
+}
+function yearPeriods(y, freq) {
+  const L = [];
+  if (freq === "annual") L.push([new Date(y, 0, 1), new Date(y, 11, 31)]);
+  if (freq === "quarterly") for (let q = 0; q < 4; q++) L.push([new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 0)]);
+  if (freq === "semimonthly") for (let m = 0; m < 12; m++) { L.push([new Date(y, m, 1), new Date(y, m, 15)]); L.push([new Date(y, m, 16), new Date(y, m + 1, 0)]); }
+  return L.map(([s, e]) => ({key: `${freq}:${ymd(s)}`, s, e, due: dueFrom(e), label: freq === "annual" ? `Calendar year ${y}` : freq === "quarterly" ? `Q${Math.floor(s.getMonth() / 3) + 1} ${y}` : `${fmtDate(s)} – ${fmtDate(e)}`}));
+}
+const taxInPeriod = (p, taxMap) => r2(REPORTS.filter(r => r.end >= ymd(p.s) && r.end <= ymd(p.e)).reduce((s, r) => s + (taxMap[r.id] || 0), 0));
+
+function auditChecks() {
+  const y = MAN.year, reps = REPORTS.filter(r => r.y === y), {out: taxMap, credit} = reportTax(y, MAN.cbma);
+  const M = (id, title, detail) => { const a = (MAN.ans || {})[id]; return {id, title, detail, manual: true, s: a === "yes" ? "ok" : a === "no" ? "bad" : a === "na" ? "na" : "todo"}; };
+  const NA = (id, title, detail) => ({id, title, detail, s: "na"});
+  const G1 = [], G2 = [], G3 = [], G4 = [];
+  // Reports filed
+  const dueMonths = []; for (let m = 1; m <= 12; m++) { const d = new Date(y, m, 0); d.setDate(d.getDate() + 15); if (d <= today) dueMonths.push(m); }
+  const covered = m => reps.some(r => r.p === "M" + m || r.p === "Y" || (r.p[0] === "Q" && Math.ceil(m / 3) === +r.p[1]));
+  const missing = dueMonths.filter(m => !covered(m));
+  G1.push(!dueMonths.length ? NA("rep", "TTB F 5120.17 reports filed on time", `No reports were due yet for ${y}.`)
+    : missing.length ? {id: "rep", title: "TTB F 5120.17 reports filed on time", s: "bad", detail: `No report recorded for ${missing.map(MONTH_N).join(", ")} ${y}. Reports are due by the 15th day after each period; late filing is a common TTB finding. Upload them in Input Data.`}
+    : {id: "rep", title: "TTB F 5120.17 reports filed on time", s: "ok", detail: `Every report due for ${y} so far is recorded (${dueMonths.length} month${dueMonths.length === 1 ? "" : "s"}).`});
+  const unbal = reps.filter(r => !r.ok);
+  G1.push(!reps.length ? NA("bal", "Reports are complete and accurate", "No reports recorded for this period.") : unbal.length ? {id: "bal", title: "Reports are complete and accurate", s: "warn", detail: `${unbal.map(r => periodLabel(r.y, r.p)).join(", ")} saved with open issues. Open the report in Input Data to fix them.`} : {id: "bal", title: "Reports are complete and accurate", s: "ok", detail: `All ${reps.length} report${reps.length === 1 ? "" : "s"} balance.`});
+  // Returns filed / timely / match
+  const pers = yearPeriods(y, MAN.freq).filter(p => p.due <= today), retOf = p => RETURNS.find(r => r.key === p.key);
+  const taxable = pers.filter(p => taxInPeriod(p, taxMap) > 0);
+  const notFiled = taxable.filter(p => !retOf(p) || !retOf(p).filed), late = pers.filter(p => { const r = retOf(p); return r && r.filed && parseD(r.filed) > p.due; }), latePay = pers.filter(p => { const r = retOf(p); return r && r.paid && parseD(r.paid) > p.due; });
+  G1.push(!reps.length ? NA("retf", "Excise tax returns (5000.24) filed and paid on time", "No 5120.17 reports yet, so no taxable removals to check.")
+    : !taxable.length ? NA("retf", "Excise tax returns (5000.24) filed and paid on time", (() => { const nx = yearPeriods(y, MAN.freq).find(p => p.due > today && taxInPeriod(p, taxMap) > 0); return nx ? `No returns with tax due yet. Next: ${nx.label}, due ${fmtDate(nx.due)}.` : "No taxpaid removals in a period that has ended, so no returns were due."; })())
+    : (notFiled.length || late.length || latePay.length) ? {id: "retf", title: "Excise tax returns (5000.24) filed and paid on time", s: "bad", detail: [notFiled.length ? `Not recorded: ${notFiled.map(p => p.label).join(", ")}.` : "", late.length ? `Filed late: ${late.map(p => p.label).join(", ")}.` : "", latePay.length ? `Paid late: ${latePay.map(p => p.label).join(", ")}.` : ""].filter(Boolean).join(" ")}
+    : {id: "retf", title: "Excise tax returns (5000.24) filed and paid on time", s: "ok", detail: `${taxable.length} return${taxable.length === 1 ? "" : "s"} due, all filed and paid on time.`});
+  const allPers = yearPeriods(y, MAN.freq).filter(p => p.due <= today || retOf(p));
+  const mism = allPers.map(p => [p, retOf(p)]).filter(([p, r]) => r && r.amount != null && Math.abs(r.amount - taxInPeriod(p, taxMap)) > 1);
+  const withRet = allPers.filter(p => retOf(p) && retOf(p).amount != null);
+  G1.push(!withRet.length ? NA("retm", "Tax paid matches taxpaid removals", "Record your excise returns to reconcile them.") : mism.length ? {id: "retm", title: "Tax paid matches taxpaid removals", s: "bad", detail: mism.map(([p, r]) => `${p.label}: paid ${usd(r.amount)}, removals show ${usd(taxInPeriod(p, taxMap))}`).join("; ") + ". Auditors trace 5120.17 removals to 5000.24 returns."} : {id: "retm", title: "Tax paid matches taxpaid removals", s: "ok", detail: `${withRet.length} return${withRet.length === 1 ? "" : "s"} reconciled to the 5120.17 reports.`});
+  G1.push(M("remdocs", "Removal documents are complete", "Taxable and nontaxable removals each have an invoice or bill of lading with all required information."));
+  // Inventory
+  const invAge = MAN.inv ? Math.round((today - parseD(MAN.inv)) / 864e5) : null;
+  G2.push(invAge == null ? {id: "inv", title: "Annual physical inventory taken", s: "bad", detail: "Enter the date of your last physical inventory above. Skipping the annual inventory is a common finding."} : invAge > 365 ? {id: "inv", title: "Annual physical inventory taken", s: "bad", detail: `Last inventory was ${invAge} days ago (${fmtDate(parseD(MAN.inv))}). Take one at least once a year.`} : {id: "inv", title: "Annual physical inventory taken", s: "ok", detail: `Last inventory ${fmtDate(parseD(MAN.inv))}.`});
+  const all = [...REPORTS].sort((a, b) => a.end.localeCompare(b.end)), breaks = [];
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1], b = all[i], next = parseD(a.end); next.setDate(next.getDate() + 1);
+    if (b.y !== y || ymd(next) !== ymd(periodStart(b.y, b.p))) continue;
+    for (const [sec, key, nm] of [[SEC_A, "A", "bulk"], [SEC_B, "B", "bottled"]]) for (const [c, cl] of COLS) { const e = endVal(a, sec, key, c), s = b.v[key + "1" + c] || 0; if (r2(e) !== r2(s)) breaks.push(`${periodLabel(b.y, b.p)} ${nm} ${cl.toLowerCase()}: begins ${num(s, 2)}, previous end ${num(e, 2)}`); }
+  }
+  G2.push(all.filter(r => r.y === y).length < 2 && !breaks.length ? NA("cont", "Inventory carries forward between reports", "Needs two consecutive reports to check.") : breaks.length ? {id: "cont", title: "Inventory carries forward between reports", s: "bad", detail: breaks.slice(0, 4).join("; ") + (breaks.length > 4 ? `; and ${breaks.length - 4} more` : "") + ". The audit trail breaks when on hand beginning doesn't equal the previous on hand end."} : {id: "cont", title: "Inventory carries forward between reports", s: "ok", detail: "On hand beginning matches the previous report's on hand end."});
+  const sh = sumLines(reps, ["B19"]), loss = sumLines(reps, ["A29", "A30"]), brk = sumLines(reps, ["B18"]);
+  G2.push(sh > 0 ? M("short", "Tax paid on inventory shortages", `${num(sh, 2)} gal of bottled wine shortages reported in ${y}. Pay tax on them or explain them in Part X.`) : NA("short", "Tax paid on inventory shortages", "No bottled wine shortages reported."));
+  G2.push(loss > 0 ? M("loss", "Bulk wine loss claims filed (TTB F 5620.8)", `${num(loss, 2)} gal of bulk losses reported in ${y}.`) : NA("loss", "Bulk wine loss claims filed (TTB F 5620.8)", "No bulk wine losses reported."));
+  G2.push(brk > 0 ? M("brk", "Breakage is supported by records", `${num(brk, 2)} gal of breakage reported in ${y}.`) : NA("brk", "Breakage is supported by records", "No breakage reported."));
+  G2.push(M("dest", "Notices of destruction filed", "File a notice before destroying wine. Choose N/A if you destroyed none."));
+  // Bonded operations and permits
+  const tib = sumLines(reps, ["A7", "A15", "B3", "B9"]);
+  G3.push(tib > 0 ? M("tib", "Transfers in bond gauged and documented", `${num(tib, 2)} gal received or transferred in bond in ${y}.`) : NA("tib", "Transfers in bond gauged and documented", "No transfers in bond reported."));
+  G3.push(M("prod", "Production records kept for every operation", "A dedicated record for each operation, with all mandatory information."));
+  G3.push(M("perm", "Permits and registrations up to date", "Updated after any change in ownership, address, officers or operations."));
+  G3.push(M("bond", "Bond coverage is adequate", "Bond amount covers your tax liability, unless you're exempt as a quarterly or annual filer."));
+  G3.push(M("keep", "Records kept at least 3 years and traceable", "From daily records to summaries, to 5120.17 reports, to 5000.24 returns."));
+  // Exports and CBMA
+  const exp = sumLines(reps, ["B12"]);
+  G4.push(exp > 0 ? M("exp", "Proof of export kept for every export", `${num(exp, 2)} gal removed for export in ${y}.`) : NA("exp", "Proof of export kept for every export", "No exports reported."));
+  G4.push(MAN.cbma && credit > 0 ? M("cbma", "CBMA credits calculated and documented", `Removals in ${y} earn about ${usd(credit)} in small-producer credits. Keep the calculation and support.`) : NA("cbma", "CBMA credits calculated and documented", MAN.cbma ? "No taxpaid removals reported yet." : "You don't claim the CBMA credit."));
+  return [["Returns, reports and removals", G1], ["Inventory", G2], ["Bonded operations and permits", G3], ["Exports and CBMA", G4]];
+}
+
+const XS = {ok: ["ok", "✓", "Pass"], bad: ["bad", "✕", "Issue"], warn: ["warn", "!", "Review"], todo: ["todo", "?", "Confirm"], na: ["na", "–", "N/A"]};
+function renderAuditTTB() {
+  if (!$("#xYear").options.length) $("#xYear").innerHTML = [yr, yr - 1, yr - 2].map(y => `<option value="${y}">Calendar year ${y}</option>`).join("");
+  $("#xYear").value = MAN.year; $("#xFreq").value = MAN.freq; $("#xInv").value = MAN.inv || ""; $("#xCbma").checked = !!MAN.cbma;
+  const groups = auditChecks(), items = groups.flatMap(g => g[1]), appl = items.filter(i => i.s !== "na"), pass = appl.filter(i => i.s === "ok").length;
+  const pct = appl.length ? Math.round(pass / appl.length * 100) : 0, issues = appl.filter(i => i.s === "bad").length, todo = appl.filter(i => i.s === "todo").length;
+  const tone = pct >= 85 ? "ok" : pct >= 60 ? "warn" : "bad";
+  $("#xScore").innerHTML = `<div class="ring ${tone}" style="--p:${pct}"><b>${pct}%</b></div><div><p class="big2">Audit readiness for ${MAN.year}</p><p class="small" style="margin:2px 0 0">${pass} of ${appl.length} checks pass · ${issues} issue${issues === 1 ? "" : "s"} · ${todo} to confirm</p></div>`;
+  $("#xGroups").innerHTML = groups.map(([name, list]) => `<div class="panel xg"><h3 class="ph3">${esc(name)}</h3><ul class="xl">${list.map(i => { const [cls, ic, lab] = XS[i.s]; const a = (MAN.ans || {})[i.id];
+    return `<li class="xi ${cls}"><span class="xic" aria-hidden="true">${ic}</span><div><div class="xt"><b>${esc(i.title)}</b><span class="pill ${cls === "todo" ? "warn" : cls === "na" ? "" : cls}">${lab}</span></div><p>${esc(i.detail)}</p>${i.manual ? `<div class="seg ans" data-q="${i.id}" role="group" aria-label="${esc(i.title)}">${[["yes", "Yes"], ["no", "No"], ["na", "N/A"]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${a === v}">${l}</button>`).join("")}</div>` : ""}</div></li>`; }).join("")}</ul></div>`).join("");
+  renderEngagement(); renderReturns();
+}
+$("#xGroups").addEventListener("click", e => {
+  const b = e.target.closest(".ans button"); if (!b) return;
+  const q = b.closest(".ans").dataset.q; MAN.ans = MAN.ans || {}; MAN.ans[q] = b.dataset.v; saveMan();
+  log("Audit", "Audit check answered", `${q}: ${b.textContent}`, b.dataset.v === "no" ? "warn" : "ok"); renderAuditTTB();
+});
+$("#xYear").addEventListener("change", () => { MAN.year = +$("#xYear").value; saveMan(); renderAuditTTB(); });
+$("#xFreq").addEventListener("change", () => { MAN.freq = $("#xFreq").value; saveMan(); renderAuditTTB(); });
+$("#xInv").addEventListener("change", () => { MAN.inv = $("#xInv").value; saveMan(); log("Audit", "Physical inventory date set", MAN.inv || "cleared", "ok"); renderAuditTTB(); });
+$("#xCbma").addEventListener("change", () => { MAN.cbma = $("#xCbma").checked; saveMan(); renderAuditTTB(); });
+
+function renderEngagement() {
+  [["eType", "type"], ["eLetter", "letter"], ["eFrom", "from"], ["eTo", "to"], ["eAud", "aud"], ["eNotes", "notes"]].forEach(([id, k]) => { if (document.activeElement !== $("#" + id)) $("#" + id).value = ENG[k] || ""; });
+  $("#ePhases").innerHTML = PHASES.map(([t, d], i) => `<li class="${i < ENG.phase ? "done" : i === ENG.phase && ENG.type ? "cur" : ""}"><button type="button" data-ph="${i}" ${ENG.type ? "" : "disabled"}><b>${esc(t)}</b><span>${esc(d)}</span></button></li>`).join("");
+  $("#eTir").innerHTML = TIR.map(([k, t]) => { const v = (ENG.tir || {})[k] || ""; return `<li><span>${esc(t)}</span><select data-tir="${k}" aria-label="${esc(t)} status">${[["", "Not started"], ["wip", "Gathering"], ["ok", "Ready"]].map(([o, l]) => `<option value="${o}"${o === v ? " selected" : ""}>${l}</option>`).join("")}</select></li>`; }).join("");
+}
+const saveEng = () => store.set("localStorage", EK, ENG);
+$("#ePhases").addEventListener("click", e => { const b = e.target.closest("[data-ph]"); if (!b) return; ENG.phase = +b.dataset.ph; saveEng(); log("Audit", "Audit phase updated", PHASES[ENG.phase][0], "ok"); renderEngagement(); });
+$("#eTir").addEventListener("change", e => { const s = e.target.closest("[data-tir]"); if (!s) return; ENG.tir = ENG.tir || {}; ENG.tir[s.dataset.tir] = s.value; saveEng(); log("Audit", "Information request item updated", `${TIR.find(t => t[0] === s.dataset.tir)[1]}: ${s.options[s.selectedIndex].text}`, "ok"); });
+$("#eType").addEventListener("change", () => { ENG.type = $("#eType").value; renderEngagement(); });
+$("#eSave").addEventListener("click", () => {
+  const f = $("#eFrom").value, t = $("#eTo").value;
+  if (f && t && t < f) { $("#eMsg").innerHTML = `<span class="bad">The audit period end is before its start.</span>`; return; }
+  Object.assign(ENG, {type: $("#eType").value, letter: $("#eLetter").value, from: f, to: t, aud: $("#eAud").value.trim(), notes: $("#eNotes").value.trim()});
+  saveEng(); log("Audit", "Audit engagement saved", ENG.type ? `${ENG.type} · ${PHASES[ENG.phase][0]}` : "No audit open", "ok");
+  $("#eMsg").innerHTML = `<span class="ok">Saved.</span>`; renderEngagement();
+});
+
+function renderReturns() {
+  const y = MAN.year, pers = yearPeriods(y, MAN.freq), {out: taxMap} = reportTax(y, MAN.cbma);
+  const cur = $("#tPer").value; $("#tPer").innerHTML = pers.map(p => `<option value="${p.key}">${esc(p.label)} · due ${fmtDate(p.due)}</option>`).join("");
+  if (pers.some(p => p.key === cur)) $("#tPer").value = cur; else { const d = pers.filter(p => p.due <= today).pop(); if (d) $("#tPer").value = d.key; }
+  const rows = pers.filter(p => p.due <= today || RETURNS.some(r => r.key === p.key));
+  $("#tRec").innerHTML = rows.map(p => {
+    const r = RETURNS.find(x => x.key === p.key), calc = taxInPeriod(p, taxMap); let res;
+    if (!r) res = calc > 0 ? ["bad", "Not recorded"] : ["", "No tax due"];
+    else if (parseD(r.filed) > p.due) res = ["bad", "Filed late"];
+    else if (r.paid && parseD(r.paid) > p.due) res = ["bad", "Paid late"];
+    else if (Math.abs(r.amount - calc) > 1) res = ["bad", `Off by ${usd(Math.abs(r.amount - calc))}`];
+    else res = ["ok", "Matches"];
+    return `<tr><td data-l="Period">${esc(p.label)}</td><td data-l="Due" class="n">${fmtDate(p.due)}</td><td data-l="Filed" class="n">${r && r.filed ? fmtDate(parseD(r.filed)) : "–"}</td><td data-l="Per 5120.17" class="n">${usd(calc)}</td><td data-l="Paid" class="n">${r ? usd(r.amount) : "–"}</td><td data-l="Result">${res[0] ? `<span class="pill ${res[0]}">${res[1]}</span>` : `<span class="small">${res[1]}</span>`}</td><td data-l="">${r && isAdmin() ? `<button class="mini danger" data-rdel="${esc(r.id)}">Remove</button>` : ""}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="small">No return periods have ended yet in ${y}.</td></tr>`;
+}
+$("#fRet").addEventListener("submit", e => {
+  e.preventDefault(); const err = $("#tErr"); err.textContent = "";
+  const key = $("#tPer").value, filed = $("#tFiled").value, paid = $("#tPaid").value, amt = $("#tAmt").value;
+  if (!key) { err.textContent = "Choose a return period."; return; }
+  if (!filed) { err.textContent = "Enter the date the return was filed."; $("#tFiled").focus(); return; }
+  if (amt === "" || +amt < 0) { err.textContent = "Enter the tax paid (0 or more)."; $("#tAmt").focus(); return; }
+  if (parseD(filed) > today || (paid && parseD(paid) > today)) { err.textContent = "Filed and paid dates can't be in the future."; return; }
+  const p = yearPeriods(MAN.year, MAN.freq).find(x => x.key === key);
+  RETURNS = RETURNS.filter(r => r.key !== key).concat({id: uid(), key, filed, paid, amount: r2(+amt)}); store.set("localStorage", TK, RETURNS);
+  const late = parseD(filed) > p.due;
+  log("Audit", "Excise return recorded", `${p.label} · ${usd(+amt)} · filed ${filed}${late ? " (late)" : ""}`, late ? "warn" : "ok");
+  e.target.reset(); toast("Return saved."); renderAuditTTB();
+});
+$("#tRec").addEventListener("click", e => { const b = e.target.closest("[data-rdel]"); if (!b || !isAdmin()) return; const r = RETURNS.find(x => x.id === b.dataset.rdel); RETURNS = RETURNS.filter(x => x !== r); store.set("localStorage", TK, RETURNS); log("Audit", "Excise return removed", r.key, "warn"); renderAuditTTB(); });
 
 /* =========================================================
    Start

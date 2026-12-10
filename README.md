@@ -9,9 +9,13 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 - **Overview**: introduction to the platform and its modules (public)
 - **Input Data**: one sub-tab, **Upload TTB Form PDF**. Upload a filled TTB F 5120.17 (Report of Wine Premises Operations) and every value is mapped into the report: header, quarter and version checkboxes, Section A and B cells (sparkling BF/BP added together), write-in lines, Part X remarks, signature, and Parts III to IX values. The report has automatic totals, balance checks and its due date, and taxpaid removals feed Taxation. Works with fillable PDFs and printed-to-PDF copies of the 01/2018 form; scanned images need OCR, which isn't included.
 - **Compliance**: federal level (TTB requirements and filing dates, with the status of your uploaded 5120.17 reports) and state level (shipping rules, annual caps, and a shipment compliance check)
-- **Audit**: two logs, each with Date, Time, User, Role, Action, Details and Result columns. **User Action Logs** has sign-ins, sign-outs, failed sign-ins and account changes; **Activity Logs** has TTB uploads and saved reports, shipment checks, tax calculations and exports. Search, filter and CSV export. Starts empty
+- **TTB Audit**: prepares a winery for a TTB Tax Audit Division audit (based on TTB's Boot Camp "What to Expect in an Audit").
+  - *Readiness check*: a score from automatic checks on uploaded 5120.17 reports (reports filed on time, reports balance, inventory carries forward between periods, excise returns filed/paid on time and matching taxpaid removals, shortages, losses, breakage, transfers in bond, exports, CBMA) plus yes/no confirmations (removal documents, production records, permits, bond, 3-year record retention, destruction notices). Grouped like TTB's common findings.
+  - *Audit engagement*: assignment type, engagement letter, audit period, the five phases (planning to management letter), notes, and the Taxpayer Information Request checklist.
+  - *Excise returns (5000.24)*: record each return and reconcile it to tax on the period's taxpaid removals; flags late filing, late payment and differences.
+- **Important Links**: TTB Boot Camp for Wineries modules (video and slides) plus key rules, tax-rate, due-date and training links. Public.
 - **Taxation**: federal excise tax calculator with small-producer (CBMA) credits, state wine excise rates, and TTB F 5000.24 filing dates
-- **Users** (administrators only): register users by email and password, set roles, disable or remove accounts
+- **Users** (administrators only): accounts (register, set roles, disable or remove), plus **User Action Logs** and **Activity Logs** with Date, Time, User, Role, Action, Details and Result columns
 - **Login and Register**: side by side. Anyone can create a standard account with an email and password; admins set roles in Users. After login, a Home screen shows the options available to that user. Input Data, Compliance, Audit, Taxation and Users require login
 
 ## Sign-in
