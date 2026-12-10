@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cellarline Platform</title>
-<meta name="description" content="Cellarline: wine quality scoring, US compliance tracking and batch traceability in one platform.">
+<meta name="description" content="Cellarline: US wine compliance, audit trail and excise tax tracking in one platform.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#6d1230">
 <meta property="og:title" content="Cellarline Platform">
-<meta property="og:description" content="Wine quality, compliance and traceability in one platform.">
+<meta property="og:description" content="Wine compliance, audit and taxation in one platform.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,140 +20,230 @@
 <a class="skip" href="#main">Skip to content</a>
 <noscript><p style="padding:16px">Cellarline needs JavaScript enabled to run.</p></noscript>
 
-<header class="band top" style="padding-block:18px">
+<header class="band top">
   <div class="wrap">
     <div class="brand">
       <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M5 2h20c0 9-2 15-10 16C7 17 5 11 5 2z" fill="#fff" opacity=".9"/><rect x="14" y="18" width="2" height="13" fill="#fff"/><rect x="8" y="31" width="14" height="3" rx="1.5" fill="#fff"/><path d="M6 6h18c-.4 6-3 9.5-9 10C9 15.5 6.5 12 6 6z" fill="#b8304f"/></svg>
-      <div><h1><a href="#home" style="color:inherit;text-decoration:none">Cellarline</a></h1><p class="sub">Wine quality, compliance and traceability platform</p></div>
+      <div><h1><a href="#home" style="color:inherit;text-decoration:none">Cellarline</a></h1><p class="sub">Wine compliance, audit and taxation platform</p></div>
     </div>
-    <nav class="nav" id="nav">
-      <a href="#home">Overview</a><a href="#compliance">Compliance</a><a href="#quality">Quality lab</a><a href="#batches">Traceability</a><a href="#admin">Admin</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#home">Overview</a>
+      <a href="#compliance">Compliance</a>
+      <a href="#audit">Audit</a>
+      <a href="#taxation">Taxation</a>
+      <a href="#users" data-admin hidden>Users</a>
+      <a href="#login" data-guest>Login</a>
+      <span class="who" data-auth hidden><span id="whoEmail"></span><button class="out" id="logout" type="button">Log out</button></span>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<!-- HOME -->
+
+<!-- OVERVIEW -->
 <section class="view" id="v-home">
   <div class="band hero">
     <div class="wrap">
-      <h2>One platform for wine quality, compliance and traceability</h2>
-      <p class="lead">Cellarline brings wine quality data, federal and state compliance, and batch traceability into one system. Every wine is scored from its lab data, every label and permit is tracked, and every batch can be traced from vineyard to bottle.</p>
-      <div class="cta"><a class="btn" href="#compliance">Explore the modules</a><a class="btn ghost" href="#quality">See the quality lab</a></div>
+      <h2>One platform for wine compliance, audit and taxation</h2>
+      <p class="lead">Cellarline keeps federal and state compliance, a complete audit trail and excise tax calculations in one place, with secure access for every member of your team.</p>
+      <div class="cta"><a class="btn" href="#compliance">Explore the modules</a><a class="btn ghost" href="#login" data-guest>Log in</a></div>
       <div class="route" aria-label="Platform modules">
         <span class="token" aria-hidden="true"></span>
-        <a class="st" href="#compliance"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance engine</b><span>State rules, permits, COLA labels</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#quality"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h-1v5l5 9a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l5-9V4H9z"/></svg></span><b>Quality lab</b><span>Lab results, quality score, limits</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#batches"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="15" y="15" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg></span><b>Traceability</b><span>Batch history and QR passport</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#admin"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span><b>Admin overview</b><span>Key figures at a glance</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <a class="st" href="#compliance"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance</b><span>Federal and state rules, permits, labels</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <a class="st" href="#audit"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6z" opacity=".35"/><path d="M9 11h8v2H9zm0 4h8v2H9zm0-8h4v2H9z"/></svg></span><b>Audit</b><span>Every action logged and searchable</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <a class="st" href="#taxation"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="2" width="16" height="20" rx="2" opacity=".35"/><path d="M7 5h10v4H7zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 16h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg></span><b>Taxation</b><span>Federal excise, state rates, filing dates</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <a class="st" href="#users"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6z"/><circle cx="17" cy="9" r="2.5" opacity=".6"/><path d="M15.5 14.2c3.4.2 6.5 1.9 6.5 5.8h-4.5c0-2.4-.7-4.3-2-5.8z" opacity=".6"/></svg></span><b>Users</b><span>Admin, roles and access</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
       </div>
     </div>
   </div>
 
   <div class="band sec"><div class="wrap">
     <h3>The problem we solve</h3>
-    <p style="max-width:68ch;margin:0">Selling wine direct to consumers in the US means meeting federal label rules and a different rule set in every state: permits, volume caps, taxes, and outright bans in some places. Most wineries handle this across spreadsheets and separate tools, which is slow and easy to get wrong.</p>
+    <p style="max-width:68ch;margin:0">Selling wine in the US means meeting federal TTB rules and a different rule set in every state: permits, label approvals, volume caps, excise taxes, and outright bans in some places. Most wineries handle this across spreadsheets and separate tools, which is slow and easy to get wrong.</p>
     <div class="why">
-      <div><h4>Compliance in one place</h4><p>State rules, permits and label approvals are tracked together, with alerts before anything expires.</p></div>
-      <div><h4>Quality you can prove</h4><p>Lab results become a quality score and limit checks, shared with buyers and regulators.</p></div>
-      <div><h4>Full traceability</h4><p>Each bottle links back to its vineyard block, lab release, label approval and shipment.</p></div>
-      <div><h4>Audit-ready records</h4><p>Every compliance decision is logged with the rule behind it.</p></div>
+      <div><h4>Federal and state in one view</h4><p>TTB permits, label approvals and each state's shipping rules are tracked together, with alerts before anything expires.</p></div>
+      <div><h4>A complete audit trail</h4><p>Every login, compliance check, tax calculation and user change is recorded with who did it and when.</p></div>
+      <div><h4>Excise tax, worked out</h4><p>Federal excise tax with small-producer credits, state wine tax rates and upcoming filing dates.</p></div>
+      <div><h4>Secure team access</h4><p>Admins create user accounts and control who can see and change what.</p></div>
     </div>
   </div></div>
 
   <div class="band sec alt"><div class="wrap">
-    <h3>Modules in this proof of concept</h3>
-    
+    <h3>Modules</h3>
     <div class="mods">
-      <a class="mod" href="#compliance"><h4>Compliance engine</h4>Tracks federal and state rules in one place.<ul><li>State-by-state shipping rules stored as data</li><li>Annual volume caps per state</li><li>Permit vault with renewal alerts</li><li>COLA label status per wine</li></ul><span class="go">Open compliance →</span></a>
-      <a class="mod" href="#quality"><h4>Quality lab</h4>Turns lab chemistry into a quality score.<ul><li>Physicochemical inputs per batch</li><li>Predicted score with its main drivers</li><li>Alerts for regulatory limits such as SO₂</li><li>Planned: ML model trained on client data</li></ul><span class="go">Open quality lab →</span></a>
-      <a class="mod" href="#batches"><h4>Traceability</h4>Follows each batch from vineyard to bottle.<ul><li>Harvest to release timeline</li><li>QR bottle passport for consumers</li><li>Linked lab and label records</li></ul><span class="go">Open traceability →</span></a>
-      <a class="mod" href="#admin"><h4>Admin overview</h4>Key figures across all modules.<ul><li>Shipments passed and blocked</li><li>Volume by destination state</li><li>Catalogue quality average</li></ul><span class="go">Open admin →</span></a>
+      <a class="mod" href="#compliance"><h4>Compliance</h4>Federal and state requirements in one place.<ul><li>TTB permits and registrations</li><li>Federal label approvals (COLA)</li><li>State shipping rules and annual caps</li><li>State permit vault with renewal alerts</li><li>Shipment compliance check</li></ul><span class="go">Open compliance <span aria-hidden="true">→</span></span></a>
+      <a class="mod" href="#audit"><h4>Audit</h4>A searchable record of every action.<ul><li>Logins and failed sign-in attempts</li><li>Compliance checks and results</li><li>Tax calculations and user changes</li><li>Filter, search and export to CSV</li></ul><span class="go">Open audit <span aria-hidden="true">→</span></span></a>
+      <a class="mod" href="#taxation"><h4>Taxation</h4>Excise tax across federal and state levels.<ul><li>Federal excise tax by tax class</li><li>Small producer (CBMA) credits</li><li>State wine excise rates</li><li>TTB filing frequency and due dates</li></ul><span class="go">Open taxation <span aria-hidden="true">→</span></span></a>
+      <a class="mod" href="#users"><h4>Users</h4>Account and access management for admins.<ul><li>Register new users by email</li><li>Admin and standard roles</li><li>Disable or remove accounts</li><li>Last login for every user</li></ul><span class="go">Open users <span aria-hidden="true">→</span></span></a>
     </div>
   </div></div>
+</section>
 
-
+<!-- LOGIN -->
+<section class="band view" id="v-login">
+  <div class="wrap auth">
+    <div class="panel authbox">
+      <h2 class="vt">Log in</h2>
+      <p class="small" id="loginNote" style="margin:6px 0 0">Use the account your administrator created for you.</p>
+      <form id="loginForm" novalidate>
+        <label for="lemail">Email</label>
+        <input type="email" id="lemail" autocomplete="username" required>
+        <label for="lpass">Password</label>
+        <div class="pw"><input type="password" id="lpass" autocomplete="current-password" required><button type="button" class="eye" data-eye="lpass" aria-label="Show password">Show</button></div>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn wide" id="lbtn" type="submit">Log in</button>
+      </form>
+    </div>
+  </div>
 </section>
 
 <!-- COMPLIANCE -->
 <section class="band view" id="v-compliance">
   <div class="wrap">
-    <h2 class="vt">Compliance engine</h2>
-    <p class="small" style="margin:4px 0 0">State rules are stored as data, so a change in law is a table edit, not new code. In production this table would be synced from a compliance provider's API.</p>
-    <div class="kpis" id="ckpi"></div>
-    <div class="panel" style="margin-bottom:24px" aria-live="polite">
-      <h3 style="font-size:24px">Shipment compliance check</h3>
-      <p class="small" style="margin:4px 0 0">Test a shipment against the rules before it reaches the carrier.</p>
-      <div class="fields">
-        <div><label>Seller of record</label><div class="seg" id="seller"><button aria-pressed="true" data-v="winery">Winery</button><button aria-pressed="false" data-v="retailer">Retailer</button></div></div>
-        <div><label for="wine">Wine</label><select id="wine"></select></div>
-        <div><label for="state">Ship to state</label><select id="state"></select></div>
-        <div><label for="nb">Bottles</label><input type="number" id="nb" min="1" value="6"></div>
-        <div><label for="ytd">Cases already shipped to buyer this year</label><input type="number" id="ytd" min="0" value="1"></div>
-      </div>
-      <ul class="verdict" id="verdict"></ul>
-      <button class="btn" id="checkout">Log result</button>
-      <p id="msg" class="small" style="margin:8px 0 0"></p>
+    <h2 class="vt">Compliance</h2>
+    <p class="small" style="margin:4px 0 0">Federal (TTB) and state requirements, tracked together. Rules are stored as data, so a change in law is a table edit, not new code.</p>
+    <div class="tabs" role="tablist" aria-label="Compliance level">
+      <button role="tab" id="t-fed" aria-selected="true" aria-controls="p-fed">Federal level</button>
+      <button role="tab" id="t-state" aria-selected="false" aria-controls="p-state">State level</button>
     </div>
-    <div class="two">
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">State shipping rules</h3><div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Winery DTC</th><th>Retailer DTC</th><th class="n">Annual cap</th><th>Note</th></tr></thead><tbody id="rules"></tbody></table></div></div>
-      <div>
-        <div class="panel" style="margin-bottom:16px"><h3 style="font-size:24px;margin-bottom:8px">Permit vault</h3><div class="scroll"><table class="stack"><thead><tr><th>Permit</th><th>State</th><th class="n">Expires</th><th>Status</th></tr></thead><tbody id="permits"></tbody></table></div></div>
-        <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Federal label approvals (COLA)</h3><div class="scroll"><table class="stack"><thead><tr><th>Wine</th><th>COLA ID</th><th>Status</th></tr></thead><tbody id="colas"></tbody></table></div></div>
+
+    <div role="tabpanel" id="p-fed" aria-labelledby="t-fed">
+      <div class="kpis" id="fkpi"></div>
+      <div class="two">
+        <div class="panel"><h3 class="ph3">Federal permits and registrations</h3><div class="scroll"><table class="stack"><thead><tr><th>Requirement</th><th>Agency</th><th>Reference</th><th class="n">Renew / due</th><th>Status</th></tr></thead><tbody id="fedreq"></tbody></table></div></div>
+        <div class="panel"><h3 class="ph3">Label approvals (COLA)</h3><div class="scroll"><table class="stack"><thead><tr><th>Wine</th><th>COLA ID</th><th>Status</th></tr></thead><tbody id="colas"></tbody></table></div><p class="small" style="margin:10px 0 0">Wine of 7% ABV or more needs an approved COLA before bottling for interstate sale.</p></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-state" aria-labelledby="t-state" hidden>
+      <div class="kpis" id="ckpi"></div>
+      <div class="panel" style="margin-bottom:24px" aria-live="polite">
+        <h3 class="ph3">Shipment compliance check</h3>
+        <p class="small" style="margin:4px 0 0">Test a shipment against federal and state rules before it reaches the carrier. Each check is written to the audit log.</p>
+        <div class="fields">
+          <div><label>Seller of record</label><div class="seg" id="seller"><button type="button" aria-pressed="true" data-v="winery">Winery</button><button type="button" aria-pressed="false" data-v="retailer">Retailer</button></div></div>
+          <div><label for="wine">Wine</label><select id="wine"></select></div>
+          <div><label for="state">Ship to state</label><select id="state"></select></div>
+          <div><label for="nb">Bottles</label><input type="number" id="nb" min="1" value="6" inputmode="numeric"></div>
+          <div><label for="ytd">Cases already shipped to buyer this year</label><input type="number" id="ytd" min="0" value="1" inputmode="decimal"></div>
+        </div>
+        <ul class="verdict" id="verdict"></ul>
+        <button class="btn" id="checkout" type="button">Log result</button>
+        <p id="msg" class="small" style="margin:8px 0 0"></p>
+      </div>
+      <div class="two">
+        <div class="panel"><h3 class="ph3">State shipping rules</h3><div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Winery DTC</th><th>Retailer DTC</th><th class="n">Annual cap</th><th>Note</th></tr></thead><tbody id="rules"></tbody></table></div></div>
+        <div class="panel"><h3 class="ph3">State permit vault</h3><div class="scroll"><table class="stack"><thead><tr><th>Permit</th><th>State</th><th class="n">Expires</th><th>Status</th></tr></thead><tbody id="permits"></tbody></table></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- QUALITY LAB -->
-<section class="band view" id="v-quality">
+<!-- AUDIT -->
+<section class="band view" id="v-audit">
   <div class="wrap">
-    <h2 class="vt">Quality lab</h2>
-    <p class="small" style="margin:4px 0 16px">Enter a batch's lab results to get a predicted quality score and regulatory-limit checks. The scoring uses demo coefficients; in the real product it would be a model trained on the client's lab and tasting data.</p>
-    <div class="lab">
-      <div class="panel">
-        <div class="row" style="margin-bottom:10px"><h3 style="font-size:24px">Lab results · batch B-2408</h3>
-          <div class="seg" id="wtype" style="width:170px"><button aria-pressed="true" data-v="red">Red</button><button aria-pressed="false" data-v="white">White</button></div></div>
-        <div id="sliders"></div>
-        <button class="btn ghost" id="reset">Reset to batch values</button>
-      </div>
-      <div class="panel dial">
-        <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Quality score gauge"></svg>
-        <div style="width:100%"><h3 style="font-size:22px;margin:6px 0">What drives the score</h3><div id="contrib"></div>
-        <h3 style="font-size:22px;margin:14px 0 0">Regulatory checks</h3><ul class="flags" id="flags"></ul></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TRACEABILITY -->
-<section class="band view" id="v-batches">
-  <div class="wrap">
-    <h2 class="vt">Batch traceability</h2>
-    <p class="small" style="margin:4px 0 16px">Every bottle carries a QR code linking to its batch history, from vineyard block to release.</p>
-    <div class="row" style="justify-content:flex-start;margin-bottom:16px"><label for="bsel" style="margin:0">Batch</label><select id="bsel" class="bsel"></select></div>
-    <div class="trace">
-      <div class="panel"><ol class="tl" id="timeline"></ol></div>
-      <div class="panel"><h3 style="font-size:24px">Bottle passport</h3><svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="Sample QR code"></svg><p class="small" style="margin:0">Sample QR pattern</p><div id="passport" style="margin-top:10px;font-size:14px"></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ADMIN -->
-<section class="band view" id="v-admin">
-  <div class="wrap">
-    <h2 class="vt">Admin overview</h2>
-    <p class="small" style="margin:4px 0 0">Shipments logged from the compliance check appear here.</p>
+    <h2 class="vt">Audit</h2>
+    <p class="small" style="margin:4px 0 0">Every sign-in, compliance check, tax calculation and user change, with who did it and when. Entries can't be edited.</p>
     <div class="kpis" id="akpi"></div>
+    <div class="panel">
+      <div class="filters">
+        <div><label for="aq">Search</label><input type="search" id="aq" placeholder="User, action or detail"></div>
+        <div><label for="acat">Category</label><select id="acat"><option value="">All categories</option><option>Access</option><option>Compliance</option><option>Taxation</option><option>Users</option></select></div>
+        <div><label for="ares">Result</label><select id="ares"><option value="">All results</option><option value="ok">Passed</option><option value="warn">Warning</option><option value="bad">Failed or blocked</option></select></div>
+        <div class="fbtn"><button class="btn ghost" id="aexport" type="button">Export CSV</button></div>
+      </div>
+      <p class="small" id="acount" style="margin:12px 0 4px"></p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>User</th><th>Category</th><th>Action</th><th>Detail</th><th>Result</th></tr></thead><tbody id="alog"></tbody></table></div>
+      <div class="pager"><button class="btn ghost" id="amore" type="button" hidden>Show more</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAXATION -->
+<section class="band view" id="v-taxation">
+  <div class="wrap">
+    <h2 class="vt">Taxation</h2>
+    <p class="small" style="margin:4px 0 0">Federal excise tax on wine with small-producer credits, state wine excise rates, and TTB filing dates.</p>
     <div class="two">
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Recent shipments</h3><div class="scroll"><table><thead><tr><th>Shipment</th><th>State</th><th class="n">Bottles</th><th>Compliance</th></tr></thead><tbody id="orders"></tbody></table></div></div>
-      <div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Bottles shipped by state</h3><div id="bystate"></div><p class="small" style="margin-top:12px">Blocked shipments are stopped before they reach the carrier and logged for the audit trail.</p></div>
+      <div class="panel">
+        <h3 class="ph3">Federal excise tax calculator</h3>
+        <div class="fields">
+          <div class="span2"><label for="tclass">Tax class</label><select id="tclass"></select></div>
+          <div><label for="tunit">Quantity entered in</label><select id="tunit"><option value="gal">Wine gallons</option><option value="case">Cases (12 × 750 mL)</option></select></div>
+          <div><label for="tqty">Removed this period</label><input type="number" id="tqty" min="0" value="2400" inputmode="decimal"></div>
+          <div class="span2"><label for="tytd">Gallons already removed this calendar year</label><input type="number" id="tytd" min="0" value="18000" inputmode="decimal"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="tcbma" checked> Eligible for the small domestic producer credit (CBMA)</label>
+        <button class="btn" id="trec" type="button" style="margin-top:12px">Record in audit log</button>
+        <p class="small" id="tmsg" style="margin:8px 0 0"></p>
+      </div>
+      <div class="panel result" aria-live="polite">
+        <p class="small" style="margin:0">Net federal excise tax this period</p>
+        <p class="big" id="tnet">$0.00</p>
+        <div id="tbreak"></div>
+        <p class="small" id="teff" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:24px">
+      <div class="panel">
+        <h3 class="ph3">State wine excise tax</h3>
+        <div class="fields">
+          <div><label for="sstate">State</label><select id="sstate"></select></div>
+          <div><label for="sgal">Wine gallons shipped</label><input type="number" id="sgal" min="0" value="120" inputmode="decimal"></div>
+        </div>
+        <p class="stax" id="stax"></p>
+        <div class="scroll"><table class="stack"><thead><tr><th>State</th><th class="n">Rate per gallon</th><th>Note</th></tr></thead><tbody id="srates"></tbody></table></div>
+        <p class="small" style="margin:10px 0 0">Source: Tax Foundation, state wine excise rates as of January 2026, for 11% ABV still wine in 750 mL bottles. Other rates can apply by alcohol content, container or place of sale.</p>
+      </div>
+      <div class="panel">
+        <h3 class="ph3">TTB filing calendar</h3>
+        <p class="small" style="margin:4px 0 0">Excise Tax Return, TTB F 5000.24. Due the 14th day after each return period ends.</p>
+        <label for="tfreq">Return period</label>
+        <div class="seg" id="tfreq"><button type="button" aria-pressed="false" data-v="annual">Annual</button><button type="button" aria-pressed="true" data-v="quarterly">Quarterly</button><button type="button" aria-pressed="false" data-v="semimonthly">Semimonthly</button></div>
+        <p class="hint" id="tfhint"></p>
+        <ol class="due" id="tdue"></ol>
+        <p class="small" style="margin:10px 0 0">Annual filing needs expected tax of $1,000 or less for the year; quarterly needs $50,000 or less. Due dates that fall on a weekend move to the Friday before. Federal holidays aren't shown.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USERS -->
+<section class="band view" id="v-users">
+  <div class="wrap">
+    <h2 class="vt">Users</h2>
+    <p class="small" style="margin:4px 0 0">Only administrators can see this page. New users sign in with the email and password you set here.</p>
+    <div class="two users">
+      <div class="panel">
+        <h3 class="ph3">Accounts</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Role</th><th class="n">Last login</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="ulist"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3 class="ph3">Register new user</h3>
+        <form id="regForm" novalidate>
+          <label for="remail">Email</label>
+          <input type="email" id="remail" autocomplete="off" required>
+          <label for="rpass">Password</label>
+          <div class="pw"><input type="password" id="rpass" autocomplete="new-password" required aria-describedby="rrule"><button type="button" class="eye" data-eye="rpass" aria-label="Show password">Show</button></div>
+          <p class="small" id="rrule" style="margin:4px 0 0">At least 8 characters, with a letter and a number.</p>
+          <label for="rpass2">Confirm password</label>
+          <input type="password" id="rpass2" autocomplete="new-password" required>
+          <label for="rrole">Role</label>
+          <select id="rrole"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
+          <p class="err" id="rerr" role="alert"></p>
+          <button class="btn wide" type="submit" id="rbtn">Register user</button>
+          <p class="small ok" id="rok" style="margin:8px 0 0" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </div>
 </section>
 </main>
-<footer class="band small" style="border-top:1px solid var(--line);padding-block:18px"><div class="wrap">Cellarline proof of concept. All wines, shipments, permits and state rules are sample data; the rule set is illustrative only and is not legal advice.</div></footer>
 
+<footer class="band small foot"><div class="wrap">Cellarline proof of concept. Wines, shipments, permits and state rules are sample data, and the rule set is illustrative only, not legal or tax advice. Tax rates are from TTB and the Tax Foundation.</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/app.js" defer></script>
 </body>
 </html>

@@ -4,18 +4,32 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 
 ## Modules
 
-- **Overview**: introduction to the platform and its modules
-- **Compliance engine**: state shipping rules, a shipment compliance check, a permit vault with renewal alerts, and federal label (COLA) status
-- **Quality lab**: lab results feed a predicted quality score and regulatory limit checks (SO₂, volatile acidity)
-- **Traceability**: batch timeline from harvest to release, with a QR bottle passport
-- **Admin overview**: shipments passed and blocked, plus volume by state
+- **Overview**: introduction to the platform and its modules (public)
+- **Compliance**: federal level (TTB permits, excise return status, FDA registration, COLA label approvals) and state level (shipping rules, annual caps, permit vault, shipment compliance check)
+- **Audit**: log of sign-ins, compliance checks, tax calculations and user changes, with search, filters and CSV export
+- **Taxation**: federal excise tax calculator with small-producer (CBMA) credits, state wine excise rates, and TTB F 5000.24 filing dates
+- **Users** (administrators only): register users by email and password, set roles, disable or remove accounts
+- **Login**: email and password sign-in. Compliance, Audit, Taxation and Users require it
+
+## Sign-in
+
+- One administrator account is built in: `admin@cellarline.app`. The password is shared separately, not stored in this repo.
+- Passwords are hashed with PBKDF2-SHA256 (150,000 iterations, random salt per user). Plain passwords are never stored.
+- Sessions end when the tab closes or after 30 minutes of inactivity. Five failed attempts lock that email for 60 seconds.
+- **POC limitation:** accounts and the audit log are kept in the browser's local storage, so each browser has its own copy, and a technical user could bypass the checks. Production needs a backend (API + database) for real authentication and a shared, tamper-proof audit log.
+
+## Data sources
+
+- Federal excise rates and credits: 26 U.S.C. 5041 and TTB tax rate tables
+- TTB return periods and due dates: 27 CFR 24.271
+- State wine excise rates: Tax Foundation, January 2026
 
 ## Project structure
 
 ```
 index.html          Page markup (hash-routed views)
 assets/styles.css   Styles, responsive down to 360px wide
-assets/app.js       Data and view logic (vanilla JS, no dependencies)
+assets/app.js       Data, sign-in and view logic (vanilla JS, no dependencies)
 favicon.svg         Site icon
 vercel.json         Security headers (CSP and others) and caching
 robots.txt          Blocks search indexing while this is a POC
@@ -34,8 +48,7 @@ Import the repo in Vercel with Framework Preset **Other**, no build command, and
 
 ## Notes
 
-- All wines, shipments, permits and state rules are sample data. The rule set is illustrative only and is not legal advice.
-- The quality score uses demo coefficients. In production it would come from a model trained on the client's lab and tasting data.
+- Wines, shipments, permits, state shipping rules and the starting audit entries are sample data. The rule set is illustrative only, not legal or tax advice.
 - `robots.txt` and the `noindex` meta tag keep the POC out of search engines. Remove both when the site goes public.
 
 ## Planned stack
