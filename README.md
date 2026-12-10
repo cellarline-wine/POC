@@ -5,7 +5,7 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 ## Modules
 
 - **Overview**: introduction to the platform and its modules (public)
-- **Input Data**: forms for wines and COLA status, federal and state permits, shipments (checked against the rules on save), tax removals, and the TTB F 5120.17 Report of Wine Premises Operations (Part I, Sections A and B) with automatic totals, balance checks and due date. Entries feed Compliance, Taxation and Audit
+- **Input Data**: forms for wines and COLA status, federal and state permits, shipments (checked against the rules on save), tax removals, and the TTB F 5120.17 Report of Wine Premises Operations (Part I, Sections A and B, write-in lines, remarks and signature) with automatic totals, balance checks and due date. **Upload a filled 5120.17 PDF** and every value is mapped into the report: header, quarter and version checkboxes, Section A and B cells (sparkling BF/BP added together), write-in descriptions, Part X remarks, signature, and Parts III to IX values. Works with fillable PDFs and printed-to-PDF copies of the 01/2018 form; scanned images need OCR, which isn't included. Entries feed Compliance, Taxation and Audit
 - **Compliance**: federal level (TTB permits, excise return status, FDA registration, COLA label approvals) and state level (shipping rules, annual caps, permit vault, shipment compliance check)
 - **Audit**: log of sign-ins, compliance checks, tax calculations and user changes, with search, filters and CSV export
 - **Taxation**: federal excise tax calculator with small-producer (CBMA) credits, state wine excise rates, and TTB F 5000.24 filing dates
@@ -31,7 +31,9 @@ A proof of concept for a wine quality, compliance and traceability platform for 
 ```
 index.html          Page markup (hash-routed views)
 assets/styles.css   Styles, responsive down to 360px wide
-assets/app.js       Data, sign-in and view logic (vanilla JS, no dependencies)
+assets/app.js       Data, sign-in and view logic (vanilla JS)
+assets/ttb5120-map.js  Field positions on TTB F 5120.17, for reading flattened PDFs
+assets/vendor/      PDF.js 3.11.174 (Apache 2.0), loaded only when a PDF is uploaded
 favicon.svg         Site icon
 vercel.json         Security headers (CSP and others) and caching
 robots.txt          Blocks search indexing while this is a POC

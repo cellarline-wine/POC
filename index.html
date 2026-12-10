@@ -185,6 +185,15 @@
     </div>
 
     <div role="tabpanel" id="p-ttb" aria-labelledby="t-ttb" hidden>
+      <div class="panel drop" id="rDrop">
+        <div class="dropin">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="var(--wine2)" stroke="var(--wine)" stroke-width="1.5"/><path d="M15 2v5h5" fill="none" stroke="var(--wine)" stroke-width="1.5"/><path d="M13 18v-6m-3 3 3-3 3 3" fill="none" stroke="var(--wine)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><h3 class="ph3" style="margin:0">Upload a filled TTB F 5120.17</h3><p class="small" style="margin:4px 0 0">Fillable or printed-to-PDF copies of the 01/2018 form. Every value is mapped into the report below for you to check before saving. Drop the file here or choose it.</p></div>
+          <input type="file" id="rFile" accept="application/pdf,.pdf" class="sr">
+          <label for="rFile" class="btn filebtn">Choose PDF</label>
+        </div>
+        <div id="rImp" aria-live="polite"></div>
+      </div>
       <form class="panel ttb" id="f5120" novalidate>
         <div class="row" style="align-items:flex-start">
           <div><h3 class="ph3" style="margin:0">Report of Wine Premises Operations</h3><p class="small" style="margin:4px 0 0">TTB F 5120.17, Part I: summary of wines in bond, in gallons. Totals and "on hand end" are worked out for you.</p></div>
@@ -201,11 +210,17 @@
         <p class="small" id="rPrev" style="margin:10px 0 0"></p>
         <div class="scroll gridwrap" id="gridA"></div>
         <div class="scroll gridwrap" id="gridB"></div>
-        <p class="small" style="margin:8px 0 0">Shaded cells don't apply to that wine class on the TTB form. Parts III to IX aren't included in this POC.</p>
+        <p class="small" style="margin:8px 0 0">Shaded cells don't apply to that wine class on the TTB form. For sparkling wine, enter BF and BP together; uploaded PDFs are added up for you.</p>
+        <div id="rExtra"></div>
         <div class="ttbfoot">
           <div>
             <label for="rRemarks">Part X: remarks</label>
             <textarea id="rRemarks" rows="3" maxlength="1000" placeholder="Explain any unusual operations"></textarea>
+            <div class="fields">
+              <div><label for="rProp">Proprietor</label><input type="text" id="rProp" maxlength="120"></div>
+              <div><label for="rBy">By (signature and title)</label><input type="text" id="rBy" maxlength="120"></div>
+              <div><label for="rDate">Date signed</label><input type="text" id="rDate" maxlength="20" placeholder="MM/DD/YYYY"></div>
+            </div>
             <label class="check"><input type="checkbox" id="rPush" checked> Add taxpaid removals (A14 + B8) to Tax removals</label>
           </div>
           <div>

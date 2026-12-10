@@ -636,13 +636,13 @@ $("#fRem").addEventListener("submit", e => {
    ========================================================= */
 const COLS = [["a", "Not over 16%", "s16"], ["b", "Over 16 to 21%", "s21"], ["c", "Over 21 to 24%", "s24"], ["d", "Artificially carbonated", "carb"], ["e", "Sparkling", "spk"], ["f", "Hard cider", "cider"]];
 const SEC_A = {
-  inLines: [[1, "On hand beginning of period"], [2, "Produced by fermentation", "c"], [3, "Produced by sweetening"], [4, "Produced by addition of wine spirits", "de"], [5, "Produced by blending", "de"], [6, "Produced by amelioration", "de"], [7, "Received in bond"], [8, "Bottled wine dumped to bulk"], [9, "Inventory gains"]],
-  outLines: [[13, "Bottled"], [14, "Removed taxpaid"], [15, "Transfers in bond"], [16, "Removed for distilling material", "de"], [17, "Removed to vinegar plant", "de"], [18, "Used for sweetening", "de"], [19, "Used for addition of wine spirits", "de"], [20, "Used for blending", "de"], [21, "Used for amelioration", "de"], [22, "Used for effervescent wine", "de"], [23, "Used for testing"], [29, "Losses (other than inventory)"], [30, "Inventory losses"]],
+  inLines: [[1, "On hand beginning of period"], [2, "Produced by fermentation", "c"], [3, "Produced by sweetening", "de"], [4, "Produced by addition of wine spirits", "de"], [5, "Produced by blending", "de"], [6, "Produced by amelioration", "de"], [7, "Received in bond"], [8, "Bottled wine dumped to bulk"], [9, "Inventory gains"], [10, null], [11, null]],
+  outLines: [[13, "Bottled"], [14, "Removed taxpaid"], [15, "Transfers in bond"], [16, "Removed for distilling material", "de"], [17, "Removed to vinegar plant", "de"], [18, "Used for sweetening", "de"], [19, "Used for addition of wine spirits", "de"], [20, "Used for blending", "de"], [21, "Used for amelioration", "de"], [22, "Used for effervescent wine", "de"], [23, "Used for testing"], [24, null], [25, null], [26, null], [27, null], [28, null], [29, "Losses (other than inventory)"], [30, "Inventory losses"]],
   end: 31, inTotal: 12, outTotal: 32
 };
 const SEC_B = {
-  inLines: [[1, "On hand beginning of period"], [2, "Bottled"], [3, "Received in bond"], [4, "Taxpaid wine returned to bond"]],
-  outLines: [[8, "Removed taxpaid"], [9, "Transferred in bond"], [10, "Dumped to bulk"], [11, "Used for tasting"], [12, "Removed for export"], [13, "Removed for family use"], [14, "Used for testing"], [18, "Breakage"], [19, "Inventory shortage"]],
+  inLines: [[1, "On hand beginning of period"], [2, "Bottled"], [3, "Received in bond"], [4, "Taxpaid wine returned to bond"], [5, null], [6, null]],
+  outLines: [[8, "Removed taxpaid"], [9, "Transferred in bond"], [10, "Dumped to bulk"], [11, "Used for tasting"], [12, "Removed for export"], [13, "Removed for family use"], [14, "Used for testing"], [15, null], [16, null], [17, null], [18, "Breakage"], [19, "Inventory shortage"]],
   end: 20, inTotal: 7, outTotal: 21
 };
 const RK = "cl_5120_v1";
@@ -654,7 +654,7 @@ const r2 = n => Math.round(n * 100) / 100;
 
 function gridHTML(sec, key, title) {
   const cell = (line, c, dis) => dis ? `<td class="gx" aria-hidden="true"></td>` : `<td><input type="number" min="0" step="0.01" inputmode="decimal" data-k="${key}${line}${c}" aria-label="${title} line ${line} column ${c}"></td>`;
-  const row = ([n, l, grey = ""]) => `<tr><th scope="row"><span class="ln">${n}.</span> ${esc(l)}</th>${COLS.map(([c]) => cell(n, c, grey.includes(c))).join("")}</tr>`;
+  const row = ([n, l, grey = ""]) => `<tr><th scope="row"><span class="ln">${n}.</span> ${l ? esc(l) : `<input type="text" class="wl" data-lab="${key}${n}" maxlength="60" placeholder="Other (describe)" aria-label="${title} line ${n} description">`}</th>${COLS.map(([c]) => cell(n, c, grey.includes(c))).join("")}</tr>`;
   const calc = (n, l, cls) => `<tr class="${cls}"><th scope="row"><span class="ln">${n}.</span> ${l}</th>${COLS.map(([c]) => `<td class="calc" data-c="${key}${n}${c}">0.00</td>`).join("")}</tr>`;
   return `<table class="grid"><thead><tr><th>${title}</th>${COLS.map(([c, l]) => `<th>${l}<span>(${c})</span></th>`).join("")}</tr></thead><tbody>` +
     sec.inLines.map(row).join("") + calc(sec.inTotal, "Total", "tot") + sec.outLines.map(row).join("") +
@@ -699,8 +699,10 @@ function fillPeriodSelects() {
   $("#rPeriod").value = "M" + (today.getMonth() + 1);
 }
 function prevReport(y, p) { return REPORTS.filter(r => r.end < ymd(periodEnd(y, p))).sort((a, b) => b.end.localeCompare(a.end))[0]; }
+let extraVals = [], importedFrom = "";
 function newReport() {
   $$("#gridA input, #gridB input").forEach(i => i.value = "");
+  extraVals = []; importedFrom = ""; renderExtra();
   const y = +$("#rYear").value, p = $("#rPeriod").value, prev = prevReport(y, p);
   if (prev) {
     for (const [c] of COLS) {
@@ -711,7 +713,7 @@ function newReport() {
     ["rName", "rEin", "rReg"].forEach(id => { if (!$("#" + id).value) $("#" + id).value = prev[id] || ""; });
     $("#rPrev").textContent = `"On hand beginning" filled from your ${periodLabel(prev.y, prev.p)} report.`;
   } else $("#rPrev").textContent = "";
-  $("#rRemarks").value = ""; editing = null; $("#rSave").textContent = "Save report";
+  ["rRemarks", "rProp", "rBy", "rDate"].forEach(id => $("#" + id).value = ""); editing = null; $("#rSave").textContent = "Save report";
   compute5120();
 }
 let editing = null;
@@ -719,7 +721,10 @@ function loadReport(r) {
   $("#rYear").value = r.y; $("#rPeriod").value = r.p; $("#rVer").value = r.ver;
   ["rName", "rEin", "rReg"].forEach(id => $("#" + id).value = r[id] || "");
   $("#rRemarks").value = r.remarks || "";
-  $$("#gridA input, #gridB input").forEach(i => i.value = r.v[i.dataset.k] || "");
+  ["rProp", "rBy", "rDate"].forEach(id => $("#" + id).value = r[id] || "");
+  $$("#gridA input[data-k], #gridB input[data-k]").forEach(i => i.value = r.v[i.dataset.k] || "");
+  $$("#f5120 [data-lab]").forEach(i => i.value = (r.lab || {})[i.dataset.lab] || "");
+  extraVals = r.extra || []; importedFrom = r.src || ""; renderExtra(); $("#rImp").innerHTML = "";
   editing = r.id; $("#rSave").textContent = "Update report"; $("#rPrev").textContent = `Editing ${periodLabel(r.y, r.p)}.`;
   compute5120(); $("#f5120").scrollIntoView({behavior: "smooth", block: "start"});
 }
@@ -728,20 +733,21 @@ function renderReports() {
   $("#rList").innerHTML = [...REPORTS].sort((a, b) => b.end.localeCompare(a.end)).map(r => `<tr><td data-l="Period">${esc(periodLabel(r.y, r.p))}</td><td data-l="Version">${esc(r.ver)}</td><td data-l="Taxpaid" class="n">${num(r.taxpaid, 2)} gal</td><td data-l="Status"><span class="pill ${r.ok ? "ok" : "warn"}">${r.ok ? "Balanced" : "Check issues"}</span></td><td data-l=""><div class="acts"><button class="mini" data-open="${esc(r.id)}">Open</button></div></td></tr>`).join("") || `<tr><td colspan="5" class="small">No reports saved yet.</td></tr>`;
 }
 $("#rList").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (!b) return; const r = REPORTS.find(x => x.id === b.dataset.open); if (r) loadReport(r); });
-$("#f5120").addEventListener("input", e => { if (e.target.matches("#rYear,#rPeriod") && !editing) newReport(); else compute5120(); });
-$("#rNew").addEventListener("click", () => { editing = null; newReport(); toast("Started a new report."); });
+$("#f5120").addEventListener("input", e => { if (e.target.matches("#rYear,#rPeriod") && !editing && !importedFrom) newReport(); else if (!e.target.matches("[data-lab]")) compute5120(); });
+$("#rNew").addEventListener("click", () => { editing = null; $("#rImp").innerHTML = ""; newReport(); toast("Started a new report."); });
 $("#f5120").addEventListener("submit", e => {
   e.preventDefault();
   const {issues, taxpaid, y, p} = compute5120();
   const bad = issues.filter(i => i[0] === "bad");
   if (bad.length) { $("#rErr").textContent = "Fix the items marked ✕ before saving."; return; }
   $("#rErr").textContent = "";
-  const v = {}; $$("#gridA input, #gridB input").forEach(i => { const n = +i.value; if (n > 0) v[i.dataset.k] = r2(n); });
-  const rec = {id: editing || uid(), y, p, end: ymd(periodEnd(y, p)), ver: $("#rVer").value, rName: $("#rName").value.trim(), rEin: $("#rEin").value.trim(), rReg: $("#rReg").value.trim(), remarks: $("#rRemarks").value.trim(), v, taxpaid: taxpaid.reduce((s, x) => s + x[1], 0), ok: !issues.length, saved: new Date().toISOString()};
+  const v = {}; $$("#gridA input[data-k], #gridB input[data-k]").forEach(i => { const n = +i.value; if (n > 0) v[i.dataset.k] = r2(n); });
+  const lab = {}; $$("#f5120 [data-lab]").forEach(i => { if (i.value.trim()) lab[i.dataset.lab] = i.value.trim(); });
+  const rec = {id: editing || uid(), y, p, end: ymd(periodEnd(y, p)), ver: $("#rVer").value, rName: $("#rName").value.trim(), rEin: $("#rEin").value.trim(), rReg: $("#rReg").value.trim(), remarks: $("#rRemarks").value.trim(), rProp: $("#rProp").value.trim(), rBy: $("#rBy").value.trim(), rDate: $("#rDate").value.trim(), lab, extra: extraVals, src: importedFrom, v, taxpaid: taxpaid.reduce((s, x) => s + x[1], 0), ok: !issues.length, saved: new Date().toISOString()};
   const dup = REPORTS.find(r => r.y === y && r.p === p && r.id !== rec.id && r.ver === rec.ver);
   if (dup) { $("#rErr").textContent = `A ${rec.ver.toLowerCase()} report for ${periodLabel(y, p)} already exists. Open it to edit, or choose Amended.`; return; }
   REPORTS = REPORTS.filter(r => r.id !== rec.id).concat(rec); store.set("localStorage", RK, REPORTS);
-  log("Data", editing ? "TTB F 5120.17 updated" : "TTB F 5120.17 saved", `${periodLabel(y, p)} · ${rec.ver} · ${num(rec.taxpaid, 2)} gal taxpaid`, rec.ok ? "ok" : "warn");
+  log("Data", editing ? "TTB F 5120.17 updated" : "TTB F 5120.17 saved", `${periodLabel(y, p)} · ${rec.ver} · ${num(rec.taxpaid, 2)} gal taxpaid${rec.src ? " · from " + rec.src : ""}`, rec.ok ? "ok" : "warn");
   if ($("#rPush").checked && taxpaid.length) {
     REMS = REMS.filter(r => r.rep !== rec.id);
     taxpaid.forEach(([k, g]) => REMS.push({id: uid(), date: rec.end, cls: k, gal: r2(g), src: "5120", rep: rec.id}));
@@ -751,6 +757,165 @@ $("#f5120").addEventListener("submit", e => {
   editing = rec.id; $("#rSave").textContent = "Update report";
   toast(`Report for ${periodLabel(y, p)} saved.`); renderInput();
 });
+
+
+/* ---------- PDF import for TTB F 5120.17 ---------- */
+const PART_NAMES = {3: "Part III: distilled spirits (proof gallons)", 4: "Part IV: materials received and used", 6: "Part VI: distilling material and vinegar stock", 7: "Part VII: in fermenters, end of period", 8: "Part VIII: nonbeverage wines", 9: "Part IX: special natural and 27 CFR 24.218 wines"};
+const PART_ROWS = {
+  3: ["On hand beginning of period", "Received", "Inventory gain", "Total", "Used", "Transferred to col. (e)", "Other", "Losses", "On hand end of period", "Total"],
+  4: ["On hand beginning of period", "Received", "Juice or concentrate produced", "Total", "Used in wine production", "Used in juice or concentrate production", "Used in allied products", "Removed", "On hand end of period", "Total"],
+  6: ["On hand beginning of period (storage tanks)", "Produced", "Received from other bonded wine premises", "Other", "Total", "Removed to distilled spirits plants", "Removed to other bonded wine premises", "Removed to vinegar plants", "Other", "On hand end of period (storage tanks)", "Total"],
+  7: ["In fermenters (estimated quantity of liquid)"], 8: ["Produced", "Withdrawn"], 9: ["Produced", "Taxable removals", "On hand end of period"]
+};
+const TEXT_LABELS = {Text98: "Part III, line 7 description", Text29: "Part III, column (b) name", Text40: "Part III, column (c) name", Text44: "Part III, column (d) name", Text52: "Part III, column (f) name", Text53: "Part III, column (g) name", Text78: "Part III, column (h) name", Text54: "Part IV, column (e) material", Text55: "Part IV, column (f) material", Text56: "Part IV, column (g) material", Text57: "Part VI, column (a) description", Text58: "Part VI, column (b) description", Text59: "Part VI, column (c) description", Text60: "Part VI, column (d) description", Text107: "Part VI, line 4 description", Text108: "Part VI, line 9 description", "Text30.7": "Part VI, line 9, column (a)", "Text31.7": "Part VI, line 9, column (b)", "Text32.5": "Part VI, line 7, column (c)", "Text33.5": "Part VI, line 7, column (d)", Text73: "Part VII, column (a) description", Text74: "Part VII, column (b) description", Text75: "Part VII, column (c) description", Text76: "Part VII, column (d) description", Text77: "Part VII, column (e) description", "t7.1": "Part VII, line 1, total"};
+const LAB_FIELDS = {"cb1.0": "A10", "cb1.1": "A11", "cb2.0": "A24", "cb2.1": "A25", "cb2.2": "A26", "cb2.3": "A27", "cb2.4": "A28", "cb3.0": "B5", "cb3.1": "B6", Text89: "B15", Text90: "B16", Text91: "B17"};
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const parseNum = s => { let t = String(s).trim().replace(/[$,\s]/g, ""); const neg = /^\(.*\)$/.test(t); t = t.replace(/[()]/g, ""); if (!/^-?\d*\.?\d+$/.test(t)) return NaN; const n = +t; return neg ? -n : n; };
+const extraLabel = n => {
+  if (TEXT_LABELS[n]) return TEXT_LABELS[n];
+  let m = n.match(/^([a-i])([3-9])\.(\d+)$/);
+  if (m) return `${PART_NAMES[m[2]].split(":")[0]}, line ${m[3]} (${(PART_ROWS[m[2]] || [])[m[3] - 1] || "item"}), column (${m[1]})`;
+  return n;
+};
+function renderExtra() {
+  const el = $("#rExtra");
+  if (!extraVals.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<h4 class="xh">Parts III to IX from the uploaded PDF</h4><p class="small" style="margin:0 0 8px">These values are kept with the report. This POC doesn't edit them.</p><div class="scroll"><table class="stack"><thead><tr><th>Field</th><th class="n">Value</th></tr></thead><tbody>${extraVals.map(([n, l, v]) => `<tr><td data-l="Field">${esc(l)}</td><td data-l="Value" class="n">${esc(v)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+let pdfLib = null;
+function loadPdfJs() {
+  if (pdfLib) return Promise.resolve(pdfLib);
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script"); s.src = "assets/vendor/pdf.min.js";
+    s.onload = () => { const L = window.pdfjsLib; if (!L) return fail(new Error("PDF reader failed to load")); L.GlobalWorkerOptions.workerSrc = "assets/vendor/pdf.worker.min.js"; pdfLib = L; ok(L); };
+    s.onerror = () => fail(new Error("PDF reader failed to load")); document.head.appendChild(s);
+  });
+}
+function loadRects() {
+  if (window.TTB5120_RECTS) return Promise.resolve(window.TTB5120_RECTS);
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "assets/ttb5120-map.js"; s.onload = () => ok(window.TTB5120_RECTS || {}); s.onerror = () => fail(new Error("Field map failed to load")); document.head.appendChild(s); });
+}
+
+async function readPdf(buf) {
+  const L = await loadPdfJs();
+  const doc = await L.getDocument({data: buf, isEvalSupported: false, disableFontFace: true}).promise;
+  const p1 = await doc.getPage(1), tc1 = await p1.getTextContent();
+  const text1 = tc1.items.map(i => i.str).join(" ").toUpperCase();
+  const isForm = /WINE\s+PREMISES\s+OPERATIONS/.test(text1) || /5120\.17/.test(text1);
+  const vals = {}; let mode = "form";
+  const fo = await doc.getFieldObjects().catch(() => null);
+  if (fo) for (const [name, arr] of Object.entries(fo)) {
+    const w = arr.find(o => o.value != null && o.value !== "" && o.value !== "Off") || arr[0];
+    const s = w && w.value != null ? String(w.value).replace(/_{2,}/g, " ").trim() : "";
+    if (s && s !== "Off") vals[name] = s;
+  }
+  const hasData = Object.keys(vals).some(k => !/^(Text7|Text28|Text79)$/.test(k) && !(/Total$/.test(k)) && parseNum(vals[k]) !== 0);
+  if (!hasData) {
+    mode = "text"; const rects = await loadRects();
+    for (let pn = 1; pn <= Math.min(2, doc.numPages); pn++) {
+      const page = pn === 1 ? p1 : await doc.getPage(pn), tc = pn === 1 ? tc1 : await page.getTextContent();
+      const byField = {};
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue;
+        const x = it.transform[4] + (it.width || 0) / 2, y = it.transform[5] + (it.height || 6) / 3;
+        for (const [name, r] of Object.entries(rects)) {
+          if (r[0] !== pn) continue;
+          const [x1, x2] = [Math.min(r[1], r[3]), Math.max(r[1], r[3])], [y1, y2] = [Math.min(r[2], r[4]), Math.max(r[2], r[4])];
+          if (x >= x1 && x <= x2 && y >= y1 - 1 && y <= y2 + 1) { (byField[name] = byField[name] || []).push(it.str.trim()); break; }
+        }
+      }
+      for (const [n, parts] of Object.entries(byField)) {
+        const s = parts.join(" ").replace(/_{2,}/g, " ").replace(/\s+/g, " ").trim();
+        if (!s || /^\d{1,2}\.$/.test(s) || /^(BF|BP)$/i.test(s)) continue;
+        if (/^[a-i]\d\.|^t7|^i4/.test(n)) { if (!/^(BF|BP)$/i.test(s) && !isNaN(parseNum(s))) vals[n] = s; }
+        else vals[n] = s;
+      }
+    }
+  }
+  return {vals, mode, isForm, pages: doc.numPages};
+}
+
+function applyPdf(vals, mode, fileName) {
+  $$("#gridA input, #gridB input").forEach(i => i.value = "");
+  ["rName", "rEin", "rReg", "rRemarks", "rProp", "rBy", "rDate"].forEach(id => $("#" + id).value = "");
+  editing = null; $("#rSave").textContent = "Save report";
+  const c = {header: 0, a: 0, b: 0, labels: 0, extra: 0}, warn = [], pdfTotals = {}; extraVals = [];
+  const set = (sel, v) => { $(sel).value = v; c.header++; };
+  if (vals.YEAR && /^\d{4}$/.test(vals.YEAR.trim())) {
+    const y = vals.YEAR.trim(); if (![...$("#rYear").options].some(o => o.value === y)) $("#rYear").insertAdjacentHTML("beforeend", `<option>${esc(y)}</option>`);
+    set("#rYear", y);
+  } else if (vals.YEAR) warn.push(`Year "${vals.YEAR}" isn't a 4-digit year, so it wasn't used.`);
+  const qmap = {1: "Q1", 3: "Q2", 2: "Q3", 4: "Q4"};
+  if (vals.MONTH) {
+    const t = vals.MONTH.trim().toLowerCase(), n = /^\d{1,2}$/.test(t) ? +t : MONTHS.indexOf(t.slice(0, 3)) + 1;
+    if (n >= 1 && n <= 12) set("#rPeriod", "M" + n); else warn.push(`Month "${vals.MONTH}" wasn't recognised.`);
+  } else if (vals.Chk1 && qmap[vals.Chk1]) set("#rPeriod", qmap[vals.Chk1]);
+  else if (vals.YEAR) set("#rPeriod", "Y");
+  if (/^(yes|on)$/i.test(vals["Check Box136"] || "")) set("#rVer", "Final report");
+  else if (vals.Chk2 === "0") set("#rVer", "Amended"); else if (vals.Chk2 === "1") set("#rVer", "Original");
+  for (const [f, id] of [["OPERATED_BY", "#rName"], ["EIN", "#rEin"], ["REGISTRY_NUMBER", "#rReg"], ["REMARKS", "#rRemarks"], ["PROPRIETOR", "#rProp"], ["TITLE", "#rBy"], ["DATE", "#rDate"]]) if (vals[f]) set(id, vals[f]);
+  for (const [n, raw] of Object.entries(vals)) {
+    const m = n.match(/^([a-f])([12])\.(\d+)(?:\.(\d))?$/);
+    if (m) {
+      const key = (m[2] === "1" ? "A" : "B") + m[3] + m[1], num_ = parseNum(raw);
+      if (isNaN(num_)) { warn.push(`Section ${m[2] === "1" ? "A" : "B"} line ${m[3]} (${m[1]}): "${raw}" isn't a number.`); continue; }
+      const sec = m[2] === "1" ? SEC_A : SEC_B, line = +m[3];
+      if ([sec.inTotal, sec.outTotal, sec.end].includes(line)) { if (line === sec.end) pdfTotals[key] = num_; continue; }
+      const el = $(`[data-k="${key}"]`);
+      if (!el) { if (num_) warn.push(`Section ${m[2] === "1" ? "A" : "B"} line ${m[3]} (${m[1]}) is shaded on the form; ${raw} was skipped.`); continue; }
+      if (num_ < 0) { warn.push(`Section ${m[2] === "1" ? "A" : "B"} line ${m[3]} (${m[1]}): negative value ${raw} was skipped.`); continue; }
+      if (!num_) continue;
+      el.value = r2((+el.value || 0) + num_); m[2] === "1" ? c.a++ : c.b++;
+      continue;
+    }
+    if (LAB_FIELDS[n]) { const el = $(`[data-lab="${LAB_FIELDS[n]}"]`); if (el) { el.value = raw; c.labels++; } continue; }
+    if (/^([a-i])([3-9])\.\d+$/.test(n) || TEXT_LABELS[n] || /^i4\.\d+$/.test(n)) {
+      const lab = /^i4\.(\d+)$/.test(n) ? `Part IV, line ${n.split(".")[1]} (${PART_ROWS[4][n.split(".")[1] - 1]}), column (i)` : extraLabel(n);
+      if (parseNum(raw) === 0) continue;
+      extraVals.push([n, lab, raw]); c.extra++;
+    }
+  }
+  importedFrom = fileName; renderExtra();
+  compute5120();
+  for (const [k, v] of Object.entries(pdfTotals)) {
+    const shown = parseNum($(`[data-c="${k}"]`).textContent);
+    if (r2(shown) !== r2(v)) warn.push(`The PDF shows ${num(v, 2)} for ${k[0] === "A" ? "Section A line 31" : "Section B line 20"} (${COLS.find(x => x[0] === k.slice(-1))[1]}), but the entries add up to ${num(shown, 2)}.`);
+  }
+  if (mode === "text") warn.push("This PDF has no form fields, so values were read from their position on the page. Checkboxes (quarter and version) can't be read this way, so check them.");
+  const total = c.header + c.a + c.b + c.labels + c.extra;
+  $("#rImp").innerHTML = `<div class="impok"><p><strong>${total} values mapped from ${esc(fileName)}.</strong> Review them below, then save the report.</p>
+    <ul class="impl"><li><b>${c.header}</b> header and signature fields</li><li><b>${c.a}</b> Section A cells</li><li><b>${c.b}</b> Section B cells</li><li><b>${c.labels}</b> write-in line descriptions</li><li><b>${c.extra}</b> Parts III to IX values</li></ul>
+    ${warn.length ? `<ul class="verdict">${warn.map(w => `<li class="warn"><b>!</b><span style="color:var(--ink)">${esc(w)}</span></li>`).join("")}</ul>` : ""}</div>`;
+  $("#rPrev").textContent = "";
+  log("Data", "TTB F 5120.17 PDF imported", `${fileName} · ${total} values mapped${warn.length ? ` · ${warn.length} to check` : ""}`, warn.length ? "warn" : "ok");
+  return total;
+}
+
+async function importFile(file) {
+  const box = $("#rImp");
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { box.innerHTML = `<p class="err">That file isn't a PDF.</p>`; return; }
+  if (file.size > 15 * 1024 * 1024) { box.innerHTML = `<p class="err">That PDF is over 15 MB. Upload a smaller file.</p>`; return; }
+  box.innerHTML = `<p class="small">Reading ${esc(file.name)}…</p>`;
+  try {
+    const {vals, mode, isForm} = await readPdf(new Uint8Array(await file.arrayBuffer()));
+    if (!isForm) { box.innerHTML = `<p class="err">This doesn't look like TTB F 5120.17 (Report of Wine Premises Operations). Upload that form.</p>`; log("Data", "PDF import rejected", `${file.name} · not TTB F 5120.17`, "bad"); return; }
+    const meaningful = Object.entries(vals).some(([n, v]) => (/^[a-i]\d\.|^i4\.|^t7\./.test(n) && parseNum(v) > 0) || (["OPERATED_BY", "EIN", "REGISTRY_NUMBER", "REMARKS", "PROPRIETOR"].includes(n) && v));
+    if (!meaningful) { box.innerHTML = `<p class="err">This PDF has no values filled in. Upload a completed TTB F 5120.17.</p>`; return; }
+    if (!Object.keys(vals).length) { box.innerHTML = `<p class="err">No values found. If this is a scanned image, it needs text recognition (OCR), which this POC doesn't do yet.</p>`; return; }
+    const n = applyPdf(vals, mode, file.name);
+    toast(`${n} values mapped from the PDF.`);
+    $("#f5120").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (e) {
+    box.innerHTML = `<p class="err">${/password/i.test(e && e.message) ? "This PDF is password-protected. Remove the password and try again." : "Couldn't read this PDF. It may be damaged."}</p>`;
+  }
+}
+$("#rFile").addEventListener("change", e => { importFile(e.target.files[0]); e.target.value = ""; });
+const dz = $("#rDrop");
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => importFile(e.dataTransfer.files[0]));
 
 /* =========================================================
    Start
