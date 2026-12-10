@@ -146,7 +146,7 @@ function touch() { const s = store.get("sessionStorage", SESSION_KEY, null); if 
    Routing and access control
    ========================================================= */
 const VIEWS = ["home", "login", "start", "links", "input", "compliance", "audit", "taxation", "users"];
-const PROTECTED = {input: "Input Data", compliance: "Compliance", audit: "TTB Audit", taxation: "Taxation", users: "Users"};
+const PROTECTED = {links: "Important Links", input: "Input Data", compliance: "Compliance", audit: "TTB Audit", taxation: "Taxation", users: "Users"};
 let pending = null;
 
 function chrome() {

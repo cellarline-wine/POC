@@ -13,10 +13,10 @@ A proof of concept for a wine quality, compliance and traceability platform for 
   - *Readiness check*: a score from automatic checks on uploaded 5120.17 reports (reports filed on time, reports balance, inventory carries forward between periods, excise returns filed/paid on time and matching taxpaid removals, shortages, losses, breakage, transfers in bond, exports, CBMA) plus yes/no confirmations (removal documents, production records, permits, bond, 3-year record retention, destruction notices). Grouped like TTB's common findings.
   - *Audit engagement*: assignment type, engagement letter, audit period, the five phases (planning to management letter), notes, and the Taxpayer Information Request checklist.
   - *Excise returns (5000.24)*: record each return and reconcile it to tax on the period's taxpaid removals; flags late filing, late payment and differences.
-- **Important Links**: TTB Boot Camp for Wineries modules (video and slides) plus key rules, tax-rate, due-date and training links. Public.
+- **Important Links**: TTB Boot Camp for Wineries modules (video and slides) plus key rules, tax-rate, due-date and training links.
 - **Taxation**: federal excise tax calculator with small-producer (CBMA) credits, state wine excise rates, and TTB F 5000.24 filing dates
 - **Users** (administrators only): accounts (register, set roles, disable or remove), plus **User Action Logs** and **Activity Logs** with Date, Time, User, Role, Action, Details and Result columns
-- **Login and Register**: side by side. Anyone can create a standard account with an email and password; admins set roles in Users. After login, a Home screen shows the options available to that user. Input Data, Compliance, Audit, Taxation and Users require login
+- **Login and Register**: side by side. Anyone can create a standard account with an email and password; admins set roles in Users. After login, a Home screen shows the options available to that user. Before login only Overview and Login are shown; all other tabs require login
 
 ## Sign-in
 
