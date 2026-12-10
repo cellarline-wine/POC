@@ -314,3 +314,14 @@ textarea{padding:10px 12px;min-height:88px;resize:vertical;font:inherit}
 .refs a b{font-size:15px;color:var(--wine)}
 .refs a span{font-size:13px;color:var(--mute)}
 .refs a:hover b{text-decoration:underline}
+
+/* ---------- guest overview: static module tiles, single Login button ---------- */
+div.st,div.mod{cursor:default}
+div.st:hover,div.st:focus-visible{background:transparent}
+div.st:hover b{text-decoration:none}
+div.st:hover .n,div.st:focus-visible .n{transform:none;box-shadow:0 0 0 6px var(--wine)}
+div.mod:hover{border-color:var(--line);transform:none;box-shadow:none}
+@media(max-width:700px){div.st{grid-template-columns:58px minmax(0,1fr)!important;background:transparent;padding:4px 0}}
+.nav a.navbtn{background:#fff;color:var(--wine);opacity:1;font-weight:700;padding:10px 22px}
+.nav a.navbtn:hover{background:#f6e3e9}
+.nav a.navbtn[aria-current=page]{background:#fff;box-shadow:inset 0 0 0 2px #e8b04a}

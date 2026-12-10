@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.b78b49cfbd.css">
+<link rel="stylesheet" href="assets/styles.827b1b5168.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,6 @@
       <div><h1><a href="#home" id="brandLink" style="color:inherit;text-decoration:none">Cellarline</a></h1><p class="sub">Wine compliance, audit and taxation platform</p><p class="powered">Powered by <strong>Advance AI Systems</strong></p></div>
     </div>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="#home" data-guest>Overview</a>
       <a href="#start" data-auth hidden>Home</a>
       <a data-auth hidden href="#input">Input Data</a>
       <a data-auth hidden href="#compliance">Compliance</a>
@@ -35,7 +34,7 @@
       <a data-auth hidden href="#taxation">Taxation</a>
       <a href="#users" data-admin hidden>Users</a>
       <a data-auth hidden href="#links">Important Links</a>
-      <a href="#login" data-guest>Login</a>
+      <a href="#login" class="navbtn" data-guest>Login</a>
       <span class="who" data-auth hidden><span id="whoEmail"></span><button class="out" id="logout" type="button">Log out</button></span>
     </nav>
   </div>
@@ -49,14 +48,13 @@
     <div class="wrap">
       <h2>One platform for wine compliance, audit and taxation</h2>
       <p class="lead">Cellarline keeps federal and state compliance, a complete audit trail and excise tax calculations in one place, with secure access for every member of your team.</p>
-      <div class="cta"><a class="btn" href="#compliance">Explore the modules</a><a class="btn ghost" href="#login" data-guest>Log in</a></div>
       <div class="route" aria-label="Platform modules">
         <span class="token" aria-hidden="true"></span>
-        <a class="st" href="#input"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><path d="M6 8h12v2H6zm0 4h7v2H6zm0 4h5v2H6zm11-3l1.4-1.4L22 15.2 20.6 16.6zM15 15.5l3.6-3.6 1.4 1.4-3.6 3.6H15z"/></svg></span><b>Input Data</b><span>Upload TTB form PDFs</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#compliance"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance</b><span>Federal and state rules, permits, labels</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#audit"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6z" opacity=".35"/><path d="M9 11h8v2H9zm0 4h8v2H9zm0-8h4v2H9z"/></svg></span><b>TTB Audit</b><span>Readiness for a TTB tax audit</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#taxation"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="2" width="16" height="20" rx="2" opacity=".35"/><path d="M7 5h10v4H7zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 16h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg></span><b>Taxation</b><span>Federal excise, state rates, filing dates</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
-        <a class="st" href="#users"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6z"/><circle cx="17" cy="9" r="2.5" opacity=".6"/><path d="M15.5 14.2c3.4.2 6.5 1.9 6.5 5.8h-4.5c0-2.4-.7-4.3-2-5.8z" opacity=".6"/></svg></span><b>Users</b><span>Admin, roles and access</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <div class="st"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><path d="M6 8h12v2H6zm0 4h7v2H6zm0 4h5v2H6zm11-3l1.4-1.4L22 15.2 20.6 16.6zM15 15.5l3.6-3.6 1.4 1.4-3.6 3.6H15z"/></svg></span><b>Input Data</b><span>Upload TTB form PDFs</span></div>
+        <div class="st"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance</b><span>Federal and state rules, permits, labels</span></div>
+        <div class="st"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6z" opacity=".35"/><path d="M9 11h8v2H9zm0 4h8v2H9zm0-8h4v2H9z"/></svg></span><b>TTB Audit</b><span>Readiness for a TTB tax audit</span></div>
+        <div class="st"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="2" width="16" height="20" rx="2" opacity=".35"/><path d="M7 5h10v4H7zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 16h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg></span><b>Taxation</b><span>Federal excise, state rates, filing dates</span></div>
+        <div class="st"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6z"/><circle cx="17" cy="9" r="2.5" opacity=".6"/><path d="M15.5 14.2c3.4.2 6.5 1.9 6.5 5.8h-4.5c0-2.4-.7-4.3-2-5.8z" opacity=".6"/></svg></span><b>Users</b><span>Admin, roles and access</span></div>
       </div>
     </div>
   </div>
@@ -75,11 +73,11 @@
   <div class="band sec alt"><div class="wrap">
     <h3>Modules</h3>
     <div class="mods">
-      <a class="mod" href="#input"><h4>Input Data</h4>Upload TTB forms instead of retyping them.<ul><li>Upload a filled TTB F 5120.17 PDF</li><li>Every value mapped to the right line and column</li><li>Automatic totals and balance checks</li><li>Taxpaid removals feed Taxation</li></ul><span class="go">Open input data <span aria-hidden="true">→</span></span></a>
-      <a class="mod" href="#compliance"><h4>Compliance</h4>Federal and state requirements in one place.<ul><li>Federal requirements and TTB filing dates</li><li>Status of your uploaded TTB reports</li><li>State shipping rules and annual caps</li><li>Shipment compliance check</li></ul><span class="go">Open compliance <span aria-hidden="true">→</span></span></a>
-      <a class="mod" href="#audit"><h4>TTB Audit</h4>Be ready when TTB's Tax Audit Division calls.<ul><li>Readiness score built from TTB's common findings</li><li>5120.17 continuity and balance checks</li><li>5000.24 returns reconciled to taxpaid removals</li><li>Engagement phases and information request checklist</li></ul><span class="go">Open TTB audit <span aria-hidden="true">→</span></span></a>
-      <a class="mod" href="#taxation"><h4>Taxation</h4>Excise tax across federal and state levels.<ul><li>Federal excise tax by tax class</li><li>Small producer (CBMA) credits</li><li>State wine excise rates</li><li>TTB filing frequency and due dates</li></ul><span class="go">Open taxation <span aria-hidden="true">→</span></span></a>
-      <a class="mod" href="#users"><h4>Users</h4>Account and access management for admins.<ul><li>Self-registration beside login</li><li>Admin and standard roles</li><li>Disable or remove accounts</li><li>User action and activity logs</li></ul><span class="go">Open users <span aria-hidden="true">→</span></span></a>
+      <div class="mod"><h4>Input Data</h4>Upload TTB forms instead of retyping them.<ul><li>Upload a filled TTB F 5120.17 PDF</li><li>Every value mapped to the right line and column</li><li>Automatic totals and balance checks</li><li>Taxpaid removals feed Taxation</li></ul></div>
+      <div class="mod"><h4>Compliance</h4>Federal and state requirements in one place.<ul><li>Federal requirements and TTB filing dates</li><li>Status of your uploaded TTB reports</li><li>State shipping rules and annual caps</li><li>Shipment compliance check</li></ul></div>
+      <div class="mod"><h4>TTB Audit</h4>Be ready when TTB's Tax Audit Division calls.<ul><li>Readiness score built from TTB's common findings</li><li>5120.17 continuity and balance checks</li><li>5000.24 returns reconciled to taxpaid removals</li><li>Engagement phases and information request checklist</li></ul></div>
+      <div class="mod"><h4>Taxation</h4>Excise tax across federal and state levels.<ul><li>Federal excise tax by tax class</li><li>Small producer (CBMA) credits</li><li>State wine excise rates</li><li>TTB filing frequency and due dates</li></ul></div>
+      <div class="mod"><h4>Users</h4>Account and access management for admins.<ul><li>Self-registration beside login</li><li>Admin and standard roles</li><li>Disable or remove accounts</li><li>User action and activity logs</li></ul></div>
     </div>
   </div></div>
 </section>
