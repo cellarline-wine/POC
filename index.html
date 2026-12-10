@@ -50,7 +50,7 @@
       <div class="cta"><a class="btn" href="#compliance">Explore the modules</a><a class="btn ghost" href="#login" data-guest>Log in</a></div>
       <div class="route" aria-label="Platform modules">
         <span class="token" aria-hidden="true"></span>
-        <a class="st" href="#input"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><path d="M6 8h12v2H6zm0 4h7v2H6zm0 4h5v2H6zm11-3l1.4-1.4L22 15.2 20.6 16.6zM15 15.5l3.6-3.6 1.4 1.4-3.6 3.6H15z"/></svg></span><b>Input Data</b><span>Wines, permits, shipments, removals</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
+        <a class="st" href="#input"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><path d="M6 8h12v2H6zm0 4h7v2H6zm0 4h5v2H6zm11-3l1.4-1.4L22 15.2 20.6 16.6zM15 15.5l3.6-3.6 1.4 1.4-3.6 3.6H15z"/></svg></span><b>Input Data</b><span>Upload TTB form PDFs</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
         <a class="st" href="#compliance"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></span><b>Compliance</b><span>Federal and state rules, permits, labels</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
         <a class="st" href="#audit"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6z" opacity=".35"/><path d="M9 11h8v2H9zm0 4h8v2H9zm0-8h4v2H9z"/></svg></span><b>Audit</b><span>Every action logged and searchable</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
         <a class="st" href="#taxation"><span class="n"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="2" width="16" height="20" rx="2" opacity=".35"/><path d="M7 5h10v4H7zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 16h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg></span><b>Taxation</b><span>Federal excise, state rates, filing dates</span><span class="open">Open <span aria-hidden="true">→</span></span></a>
@@ -73,7 +73,7 @@
   <div class="band sec alt"><div class="wrap">
     <h3>Modules</h3>
     <div class="mods">
-      <a class="mod" href="#input"><h4>Input Data</h4>One place to enter the data every module uses.<ul><li>Wines and COLA label status</li><li>Federal and state permits with expiry dates</li><li>Shipments, checked automatically</li><li>Tax removals for excise totals</li><li>TTB F 5120.17 wine premises report</li></ul><span class="go">Open input data <span aria-hidden="true">→</span></span></a>
+      <a class="mod" href="#input"><h4>Input Data</h4>Upload TTB forms instead of retyping them.<ul><li>Upload a filled TTB F 5120.17 PDF</li><li>Every value mapped to the right line and column</li><li>Automatic totals and balance checks</li><li>Taxpaid removals feed Taxation</li></ul><span class="go">Open input data <span aria-hidden="true">→</span></span></a>
       <a class="mod" href="#compliance"><h4>Compliance</h4>Federal and state requirements in one place.<ul><li>TTB permits and registrations</li><li>Federal label approvals (COLA)</li><li>State shipping rules and annual caps</li><li>State permit vault with renewal alerts</li><li>Shipment compliance check</li></ul><span class="go">Open compliance <span aria-hidden="true">→</span></span></a>
       <a class="mod" href="#audit"><h4>Audit</h4>A searchable record of every action.<ul><li>Logins and failed sign-in attempts</li><li>Compliance checks and results</li><li>Tax calculations and user changes</li><li>Filter, search and export to CSV</li></ul><span class="go">Open audit <span aria-hidden="true">→</span></span></a>
       <a class="mod" href="#taxation"><h4>Taxation</h4>Excise tax across federal and state levels.<ul><li>Federal excise tax by tax class</li><li>Small producer (CBMA) credits</li><li>State wine excise rates</li><li>TTB filing frequency and due dates</li></ul><span class="go">Open taxation <span aria-hidden="true">→</span></span></a>
@@ -105,86 +105,12 @@
 <section class="band view" id="v-input">
   <div class="wrap">
     <h2 class="vt">Input Data</h2>
-    <p class="small" style="margin:4px 0 0">Enter the records the other modules use. Every change is written to the audit log. Administrators can also remove records.</p>
+    <p class="small" style="margin:4px 0 0">Upload a filled TTB form PDF and its values are mapped into the report for you to review and save. Every upload and save is written to the audit log.</p>
     <div class="tabs" role="tablist" aria-label="Data type" id="itabs">
-      <button role="tab" id="t-iw" aria-selected="true" aria-controls="p-iw">Wines &amp; COLA</button>
-      <button role="tab" id="t-ip" aria-selected="false" aria-controls="p-ip" tabindex="-1">Permits</button>
-      <button role="tab" id="t-is" aria-selected="false" aria-controls="p-is" tabindex="-1">Shipments</button>
-      <button role="tab" id="t-ir" aria-selected="false" aria-controls="p-ir" tabindex="-1">Tax removals</button>
-      <button role="tab" id="t-ttb" aria-selected="false" aria-controls="p-ttb" tabindex="-1">TTB F 5120.17</button>
+      <button role="tab" id="t-ttb" aria-selected="true" aria-controls="p-ttb">Upload TTB Form PDF</button>
     </div>
 
-    <div role="tabpanel" id="p-iw" aria-labelledby="t-iw" class="ipanel">
-      <form class="panel iform" id="fWine" novalidate>
-        <h3 class="ph3">Add a wine</h3>
-        <label for="iwName">Wine name</label><input type="text" id="iwName" required maxlength="80">
-        <div class="fields">
-          <div><label for="iwAbv">Alcohol (% ABV)</label><input type="number" id="iwAbv" min="0.5" max="24" step="0.1" inputmode="decimal" required></div>
-          <div><label for="iwStatus">COLA status</label><select id="iwStatus"><option value="ok">Approved</option><option value="pending">Pending</option></select></div>
-        </div>
-        <label for="iwCola">COLA ID</label><input type="text" id="iwCola" inputmode="numeric" maxlength="14" placeholder="14 digits">
-        <p class="err" id="iwErr" role="alert"></p>
-        <button class="btn wide" type="submit">Save wine</button>
-      </form>
-      <div class="panel"><h3 class="ph3">Wines <span class="cnt" id="iwCnt"></span></h3><div class="scroll"><table class="stack"><thead><tr><th>Wine</th><th class="n">ABV</th><th>COLA ID</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="iwList"></tbody></table></div></div>
-    </div>
-
-    <div role="tabpanel" id="p-ip" aria-labelledby="t-ip" class="ipanel" hidden>
-      <form class="panel iform" id="fPermit" novalidate>
-        <h3 class="ph3">Add a permit</h3>
-        <label>Level</label>
-        <div class="seg" id="ipLevel"><button type="button" aria-pressed="true" data-v="state">State</button><button type="button" aria-pressed="false" data-v="federal">Federal</button></div>
-        <label for="ipName">Permit or registration</label><input type="text" id="ipName" required maxlength="80" placeholder="e.g. Direct Shipper">
-        <div class="fields">
-          <div id="ipStateWrap"><label for="ipState">State</label><select id="ipState"></select></div>
-          <div id="ipAgencyWrap" hidden><label for="ipAgency">Agency</label><select id="ipAgency"><option>TTB</option><option>FDA</option><option>Other</option></select></div>
-          <div><label for="ipRef">Permit number</label><input type="text" id="ipRef" maxlength="40"></div>
-        </div>
-        <label for="ipExp">Expiry date</label><input type="date" id="ipExp" class="date">
-        <p class="small" style="margin:4px 0 0">Leave empty if the permit doesn't expire.</p>
-        <p class="err" id="ipErr" role="alert"></p>
-        <button class="btn wide" type="submit">Save permit</button>
-      </form>
-      <div class="panel"><h3 class="ph3">Permits <span class="cnt" id="ipCnt"></span></h3><div class="scroll"><table class="stack"><thead><tr><th>Permit</th><th>Level</th><th>State / agency</th><th class="n">Expires</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="ipList"></tbody></table></div></div>
-    </div>
-
-    <div role="tabpanel" id="p-is" aria-labelledby="t-is" class="ipanel" hidden>
-      <form class="panel iform" id="fShip" novalidate>
-        <h3 class="ph3">Record a shipment</h3>
-        <p class="small" style="margin:0">It's checked against the compliance rules when you save it.</p>
-        <div class="fields">
-          <div><label for="isDate">Ship date</label><input type="date" id="isDate" class="date" required></div>
-          <div><label for="isState">Ship to state</label><select id="isState"></select></div>
-          <div class="span2"><label for="isWine">Wine</label><select id="isWine"></select></div>
-          <div><label for="isBottles">Bottles</label><input type="number" id="isBottles" min="1" step="1" value="6" inputmode="numeric"></div>
-          <div><label for="isYtd">Buyer's cases this year</label><input type="number" id="isYtd" min="0" step="0.1" value="0" inputmode="decimal"></div>
-        </div>
-        <label>Seller of record</label>
-        <div class="seg" id="isSeller"><button type="button" aria-pressed="true" data-v="winery">Winery</button><button type="button" aria-pressed="false" data-v="retailer">Retailer</button></div>
-        <p class="err" id="isErr" role="alert"></p>
-        <button class="btn wide" type="submit">Check and save</button>
-        <p class="small" id="isMsg" style="margin:8px 0 0" aria-live="polite"></p>
-      </form>
-      <div class="panel"><h3 class="ph3">Shipments <span class="cnt" id="isCnt"></span></h3><div class="scroll"><table class="stack"><thead><tr><th class="n">Date</th><th>Wine</th><th>State</th><th class="n">Bottles</th><th>Result</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="isList"></tbody></table></div></div>
-    </div>
-
-    <div role="tabpanel" id="p-ir" aria-labelledby="t-ir" class="ipanel" hidden>
-      <form class="panel iform" id="fRem" novalidate>
-        <h3 class="ph3">Record a tax removal</h3>
-        <p class="small" style="margin:0">Wine removed from bond for sale. Removals add up to this year's federal excise totals in Taxation.</p>
-        <div class="fields">
-          <div><label for="irDate">Removal date</label><input type="date" id="irDate" class="date" required></div>
-          <div><label for="irUnit">Quantity in</label><select id="irUnit"><option value="gal">Wine gallons</option><option value="case">Cases (12 × 750 mL)</option></select></div>
-          <div class="span2"><label for="irClass">Tax class</label><select id="irClass"></select></div>
-          <div class="span2"><label for="irQty">Quantity</label><input type="number" id="irQty" min="0.1" step="0.1" inputmode="decimal" required></div>
-        </div>
-        <p class="err" id="irErr" role="alert"></p>
-        <button class="btn wide" type="submit">Save removal</button>
-      </form>
-      <div class="panel"><h3 class="ph3">Removals <span class="cnt" id="irCnt"></span></h3><div class="scroll"><table class="stack"><thead><tr><th class="n">Date</th><th>Tax class</th><th class="n">Gallons</th><th class="n">Net tax</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="irList"></tbody></table></div><p class="small" id="irTot" style="margin:10px 0 0"></p></div>
-    </div>
-
-    <div role="tabpanel" id="p-ttb" aria-labelledby="t-ttb" hidden>
+    <div role="tabpanel" id="p-ttb" aria-labelledby="t-ttb">
       <div class="panel drop" id="rDrop">
         <div class="dropin">
           <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="var(--wine2)" stroke="var(--wine)" stroke-width="1.5"/><path d="M15 2v5h5" fill="none" stroke="var(--wine)" stroke-width="1.5"/><path d="M13 18v-6m-3 3 3-3 3 3" fill="none" stroke="var(--wine)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -219,7 +219,6 @@ textarea{padding:10px 12px;min-height:88px;resize:vertical;font:inherit}
 .grid td.neg{color:var(--red)}
 .ttbfoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:12px;align-items:start}
 @media(max-width:900px){.ttbfoot{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#itabs{flex-wrap:wrap;border-bottom:0;gap:6px}#itabs button{flex:1 1 auto;border:1px solid var(--line);border-radius:8px;margin:0}#itabs button[aria-selected=true]{background:var(--wine);color:#fff;border-color:var(--wine)}}
 
 /* ---------- PDF import ---------- */
 .drop{border:2px dashed color-mix(in srgb,var(--wine) 45%,transparent);background:var(--wine2);margin-bottom:18px;transition:border-color .2s,background .2s}

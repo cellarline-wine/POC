@@ -418,7 +418,7 @@ function calcTax() {
   $("#teff").textContent = gal ? `Effective rate ${usd(t.net / gal)} per gallon. Credits apply to the first 750,000 gallons removed in a calendar year.` : "";
   const sug = ytdTax <= 1000 ? "annual" : ytdTax <= 50000 ? "quarterly" : "semimonthly";
   const y = ytdRemovals();
-  $("#tytdsum").innerHTML = `<p class="small" style="margin:0 0 6px">Recorded removals this year</p><div class="line"><span>${y.n} removal${y.n === 1 ? "" : "s"} · ${num(y.gal, 1)} gal</span><b>${usd(y.net)}</b></div><p class="small" style="margin:6px 0 0">Net federal tax after ${usd(y.credit)} in credits. <a href="#input" data-goto="t-ir">Add removals</a></p>`;
+  $("#tytdsum").innerHTML = `<p class="small" style="margin:0 0 6px">Recorded removals this year</p><div class="line"><span>${y.n} removal${y.n === 1 ? "" : "s"} · ${num(y.gal, 1)} gal</span><b>${usd(y.net)}</b></div><p class="small" style="margin:6px 0 0">Net federal tax after ${usd(y.credit)} in credits. <a href="#input">Upload a TTB form</a></p>`;
   $("#tfhint").innerHTML = `Tax so far this year, including this period: <strong>${usd(ytdTax)}</strong>. That fits <strong>${sug}</strong> filing, if last year's tax was within the same limit.`;
   return {cls, gal, t};
 }
@@ -531,104 +531,12 @@ function ytdRemovals() {
   return {n: list.length, gal: run, gross, credit, net: gross - credit, per};
 }
 
-let armedRow = null;
-const delBtn = (type, id) => isAdmin() ? `<button class="mini danger ${armedRow === type + id ? "arm" : ""}" data-del="${type}" data-id="${esc(id)}">${armedRow === type + id ? "Confirm" : "Remove"}</button>` : "";
 
-function renderInput() {
-  fillWineSelect("#isWine");
-  if (!$("#ipState").options.length) {
-    const opts = Object.entries(RULES).map(([k, r]) => `<option value="${k}">${esc(r.name)} (${k})</option>`).join("");
-    $("#ipState").innerHTML = opts; $("#isState").innerHTML = opts;
-    $("#irClass").innerHTML = TAX_CLASSES.map(c => `<option value="${c.k}">${esc(c.l)}</option>`).join("");
-    $("#isDate").value = ymd(today); $("#irDate").value = ymd(today);
-  }
-  $("#iwCnt").textContent = `(${WINES.length})`;
-  $("#iwList").innerHTML = WINES.map(w => `<tr><td data-l="Wine">${esc(w.name)}</td><td data-l="ABV" class="n">${num(+w.abv, 1)}%</td><td data-l="COLA ID" style="font-variant-numeric:tabular-nums">${esc(w.cola || "–")}</td><td data-l="Status"><span class="pill ${w.colaOk ? "ok" : "warn"}">${w.colaOk ? "Approved" : "Pending"}</span></td><td data-l="">${delBtn("wine", w.id)}</td></tr>`).join("") || `<tr><td colspan="5" class="small">No wines yet.</td></tr>`;
-  $("#ipCnt").textContent = `(${PERMITS.length})`;
-  $("#ipList").innerHTML = [...PERMITS].sort((a, b) => a.level.localeCompare(b.level) || (a.exp || "9999").localeCompare(b.exp || "9999")).map(p => { const s = statusOf(p.exp); return `<tr><td data-l="Permit">${esc(p.name)}${p.ref ? `<div class="small">${esc(p.ref)}</div>` : ""}</td><td data-l="Level">${p.level === "federal" ? "Federal" : "State"}</td><td data-l="State / agency">${esc(p.where)}</td><td data-l="Expires" class="n">${p.exp ? fmtDate(parseD(p.exp)) : "–"}</td><td data-l="Status"><span class="pill ${s[0]}">${esc(s[1])}</span></td><td data-l="">${delBtn("permit", p.id)}</td></tr>`; }).join("") || `<tr><td colspan="6" class="small">No permits yet.</td></tr>`;
-  $("#isCnt").textContent = `(${SHIPS.length})`;
-  $("#isList").innerHTML = [...SHIPS].sort((a, b) => b.date.localeCompare(a.date)).map(s => `<tr><td data-l="Date" class="n">${fmtDate(parseD(s.date))}</td><td data-l="Wine">${esc(s.wine)}</td><td data-l="State">${esc(s.st)}</td><td data-l="Bottles" class="n">${s.nb}</td><td data-l="Result"><span class="pill ${s.res}" title="${esc(s.reason)}">${{ok: "Passed", warn: "Warning", bad: "Blocked"}[s.res]}</span>${s.reason && s.res !== "ok" ? `<div class="small">${esc(s.reason)}</div>` : ""}</td><td data-l="">${delBtn("ship", s.id)}</td></tr>`).join("") || `<tr><td colspan="6" class="small">No shipments yet.</td></tr>`;
-  const y = ytdRemovals();
-  $("#irCnt").textContent = `(${REMS.length})`;
-  $("#irList").innerHTML = [...REMS].sort((a, b) => b.date.localeCompare(a.date)).map(r => { const c = TAX_CLASSES.find(x => x.k === r.cls); return `<tr><td data-l="Date" class="n">${fmtDate(parseD(r.date))}</td><td data-l="Tax class">${esc(c ? c.l : r.cls)}${r.src === "5120" ? `<div class="small">From TTB F 5120.17</div>` : ""}</td><td data-l="Gallons" class="n">${num(r.gal, 1)}</td><td data-l="Net tax" class="n">${r.id in y.per ? usd(y.per[r.id]) : "–"}</td><td data-l="">${delBtn("rem", r.id)}</td></tr>`; }).join("") || `<tr><td colspan="5" class="small">No removals yet.</td></tr>`;
-  $("#irTot").textContent = `This year: ${num(y.gal, 1)} gal removed, ${usd(y.net)} net federal excise after ${usd(y.credit)} in small-producer credits.`;
-  renderReports();
-}
+function renderInput() { renderReports(); }
 
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]"); if (!g) return;
   setTimeout(() => { const t = $("#" + g.dataset.goto); if (t) selectTab(t); }, 0);
-});
-
-$("#v-input").addEventListener("click", e => {
-  const b = e.target.closest("button[data-del]"); if (!b || !isAdmin()) return;
-  const type = b.dataset.del, id = b.dataset.id, key = type + id;
-  if (armedRow !== key) { armedRow = key; renderInput(); setTimeout(() => { if (armedRow === key) { armedRow = null; renderInput(); } }, 5000); return; }
-  armedRow = null;
-  const map = {wine: ["wines", "Wine removed", x => x.name], permit: ["permits", "Permit removed", x => `${x.name} · ${x.where}`], ship: ["ships", "Shipment removed", x => `${x.wine} · ${x.nb} bottles to ${x.st}`], rem: ["rems", "Tax removal removed", x => `${num(x.gal, 1)} gal on ${x.date}`]}[type];
-  const arr = {wines: WINES, permits: PERMITS, ships: SHIPS, rems: REMS}[map[0]], item = arr.find(x => x.id === id); if (!item) return;
-  if (map[0] === "wines") WINES = WINES.filter(x => x !== item);
-  if (map[0] === "permits") PERMITS = PERMITS.filter(x => x !== item);
-  if (map[0] === "ships") SHIPS = SHIPS.filter(x => x !== item);
-  if (map[0] === "rems") REMS = REMS.filter(x => x !== item);
-  save(map[0]); log("Data", map[1], map[2](item), "warn"); toast(map[1] + "."); renderInput();
-});
-
-function segBind(id, cb) { $(id).addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return; $$(id + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); cb && cb(v); }); }
-const segVal = id => $(id + " button[aria-pressed=true]").dataset.v;
-segBind("#ipLevel", v => { $("#ipStateWrap").hidden = v !== "state"; $("#ipAgencyWrap").hidden = v === "state"; });
-segBind("#isSeller");
-$("#iwStatus").addEventListener("change", () => { $("#iwCola").placeholder = $("#iwStatus").value === "ok" ? "14 digits" : "Optional while pending"; });
-
-$("#fWine").addEventListener("submit", e => {
-  e.preventDefault(); const err = $("#iwErr"); err.textContent = "";
-  const name = $("#iwName").value.trim(), abv = +$("#iwAbv").value, ok = $("#iwStatus").value === "ok", cola = $("#iwCola").value.replace(/\s/g, "");
-  if (!name) { err.textContent = "Enter the wine name."; $("#iwName").focus(); return; }
-  if (WINES.some(w => w.name.toLowerCase() === name.toLowerCase())) { err.textContent = "A wine with this name already exists."; $("#iwName").focus(); return; }
-  if (!(abv >= 0.5 && abv <= 24)) { err.textContent = "Alcohol must be between 0.5% and 24% ABV."; $("#iwAbv").focus(); return; }
-  if (ok && !/^\d{14}$/.test(cola)) { err.textContent = "An approved COLA needs its 14-digit TTB ID."; $("#iwCola").focus(); return; }
-  if (cola && !/^\d{14}$/.test(cola)) { err.textContent = "A COLA ID is 14 digits."; $("#iwCola").focus(); return; }
-  WINES.push({id: uid(), name, abv, cola, colaOk: ok}); save("wines");
-  log("Data", "Wine added", `${name} · ${abv}% ABV · COLA ${ok ? "approved" : "pending"}`, ok ? "ok" : "warn");
-  e.target.reset(); toast(`${name} saved.`); renderInput();
-});
-
-$("#fPermit").addEventListener("submit", e => {
-  e.preventDefault(); const err = $("#ipErr"); err.textContent = "";
-  const level = segVal("#ipLevel"), name = $("#ipName").value.trim(), where = level === "state" ? $("#ipState").value : $("#ipAgency").value, ref = $("#ipRef").value.trim(), exp = $("#ipExp").value;
-  if (!name) { err.textContent = "Enter the permit or registration name."; $("#ipName").focus(); return; }
-  if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { err.textContent = "Enter a valid expiry date."; $("#ipExp").focus(); return; }
-  PERMITS.push({id: uid(), level, name, where, ref, exp}); save("permits");
-  const s = statusOf(exp);
-  log("Data", "Permit added", `${name} · ${where}${exp ? " · expires " + exp : ""}`, s[0]);
-  e.target.reset(); $$("#ipLevel button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === level));
-  toast(`${name} saved.`); renderInput();
-});
-
-$("#fShip").addEventListener("submit", e => {
-  e.preventDefault(); const err = $("#isErr"); err.textContent = "";
-  const date = $("#isDate").value, st = $("#isState").value, w = WINES.find(x => x.id === $("#isWine").value), nb = Math.floor(+$("#isBottles").value), ytd = Math.max(0, +$("#isYtd").value || 0), seller = segVal("#isSeller");
-  if (!date) { err.textContent = "Enter the ship date."; $("#isDate").focus(); return; }
-  if (!w) { err.textContent = "Add a wine first, in Wines & COLA."; return; }
-  if (!(nb >= 1)) { err.textContent = "Enter at least 1 bottle."; $("#isBottles").focus(); return; }
-  const res = check(st, seller, w, nb, ytd), fail = res.find(x => x.s === "bad"), warn = res.find(x => x.s === "warn");
-  const rec = {id: uid(), date, wineId: w.id, wine: w.name, st, nb, seller, ytd, res: fail ? "bad" : warn ? "warn" : "ok", reason: fail ? fail.t : warn ? warn.t : ""};
-  SHIPS.push(rec); save("ships");
-  log("Compliance", "Shipment recorded", `${w.name} · ${nb} bottles to ${st}` + (rec.reason ? `: ${rec.reason}` : ""), rec.res);
-  $("#isMsg").innerHTML = fail ? `<span class="bad">Saved as blocked: ${esc(fail.t)}.</span>` : warn ? `<span class="warn">Saved with a warning: ${esc(warn.t)}.</span>` : `<span class="ok">Passed all checks and saved.</span>`;
-  renderInput();
-});
-
-$("#irUnit").addEventListener("change", () => { const q = $("#irQty"); if (!q.value) return; q.value = $("#irUnit").value === "case" ? Math.round(+q.value / GAL_PER_CASE) : Math.round(+q.value * GAL_PER_CASE * 10) / 10; });
-$("#fRem").addEventListener("submit", e => {
-  e.preventDefault(); const err = $("#irErr"); err.textContent = "";
-  const date = $("#irDate").value, cls = $("#irClass").value, q = +$("#irQty").value, gal = $("#irUnit").value === "case" ? q * GAL_PER_CASE : q;
-  if (!date) { err.textContent = "Enter the removal date."; $("#irDate").focus(); return; }
-  if (!(q > 0)) { err.textContent = "Enter a quantity above zero."; $("#irQty").focus(); return; }
-  REMS.push({id: uid(), date, cls, gal: Math.round(gal * 10) / 10, src: "manual"}); save("rems");
-  const c = TAX_CLASSES.find(x => x.k === cls);
-  log("Data", "Tax removal added", `${c.l} · ${num(gal, 1)} gal on ${date}`, "ok");
-  $("#irQty").value = ""; toast("Removal saved."); renderInput();
 });
 
 /* =========================================================
